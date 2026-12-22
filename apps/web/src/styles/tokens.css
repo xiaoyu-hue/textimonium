@@ -1,0 +1,18 @@
+:root {
+  --surface: #fafafa;
+  --surface-card: #ffffff;
+  --surface-muted: #f4f4f5;
+  --border: #e4e4e7;
+  --foreground: #18181b;
+  --muted-foreground: #52525b;
+  --accent: #1d4ed8;
+  --accent-foreground: #ffffff;
+  --original: #1e40af;
+  --translation: #0f766e;
+  --conflict: #b45309;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif;
+  --font-quote: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-card: 8px;
+  --radius-control: 6px;
+}

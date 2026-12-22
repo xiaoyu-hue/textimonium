@@ -1,0 +1,95 @@
+{
+  "batch_id": "analects-v1",
+  "coordinates": [
+    {
+      "canonical_topic": "仁",
+      "stance": "neutral",
+      "target_ref": "analects-zh-original:1.2",
+      "rationale": "有子以孝弟为仁之本，直接论述仁的根基",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "仁", "alias_type": "exact"},
+        {"alias_text": "仁是什么", "alias_type": "question"},
+        {"alias_text": "仁之本", "alias_type": "keyword"}
+      ]
+    },
+    {
+      "canonical_topic": "仁",
+      "stance": "neutral",
+      "target_ref": "analects-zh-original:12.1",
+      "rationale": "颜渊问仁，孔子以克己复礼答之",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "克己复礼", "alias_type": "exact"}
+      ]
+    },
+    {
+      "canonical_topic": "仁",
+      "stance": "neutral",
+      "target_ref": "analects-zh-original:6.28",
+      "rationale": "孔子以己欲立而立人释仁之方",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "己欲立而立人", "alias_type": "exact"}
+      ]
+    },
+    {
+      "canonical_topic": "学习与思考",
+      "stance": "neutral",
+      "target_ref": "analects-zh-original:1.1",
+      "rationale": "开篇论学而时习之",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "学习", "alias_type": "exact"},
+        {"alias_text": "如何学习", "alias_type": "question"},
+        {"alias_text": "学而时习", "alias_type": "keyword"}
+      ]
+    },
+    {
+      "canonical_topic": "学习与思考",
+      "stance": "neutral",
+      "target_ref": "analects-zh-original:2.15",
+      "rationale": "直接对举学与思的偏废之弊",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "学而不思", "alias_type": "exact"}
+      ]
+    },
+    {
+      "canonical_topic": "为政以德",
+      "stance": "neutral",
+      "target_ref": "analects-zh-original:2.3",
+      "rationale": "对举政刑与德礼两种为政方式",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "为政", "alias_type": "exact"},
+        {"alias_text": "德治", "alias_type": "exact"},
+        {"alias_text": "道之以德", "alias_type": "keyword"}
+      ]
+    },
+    {
+      "canonical_topic": "人性是否可改变",
+      "stance": "support",
+      "target_ref": "analects-en-legge:17.2",
+      "rationale": "Legge 英译 17.2 述性相近、习相远，主张后天习染造成差异",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "人性可改变吗", "alias_type": "question"},
+        {"alias_text": "性相近", "alias_type": "keyword"},
+        {"alias_text": "人性本善", "alias_type": "exact"}
+      ]
+    },
+    {
+      "canonical_topic": "人性是否可改变",
+      "stance": "oppose",
+      "target_ref": "analects-en-legge:17.3",
+      "rationale": "Legge 英译 17.3 述上智与下愚不可移，与上章构成真实张力",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "人性可改变吗", "alias_type": "question"},
+        {"alias_text": "上智下愚", "alias_type": "exact"},
+        {"alias_text": "唯上知與下愚不移", "alias_type": "exact"}
+      ]
+    }
+  ]
+}

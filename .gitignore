@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+apps/web/node_modules/
+textimonium.db
+textimonium.db-wal
+textimonium.db-shm
+.DS_Store
+*.log

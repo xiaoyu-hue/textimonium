@@ -1,0 +1,3 @@
+﻿expression_id,work_title,expression_type,language,translator,edition,license_status,jurisdiction,license_evidence,source_url,checked_at,checked_by
+analects-zh-original,論語,original,zh-Hant,,Project Gutenberg #23839 (Produced by Wen Yen),public_domain,US / CN (古籍公版),Confucius 卒于公元前 479 年；Project Gutenberg eBook #23839 标注 Public Domain，2007-12-13 发布,https://www.gutenberg.org/ebooks/23839,2026-12-22,textimonium-maintainer
+analects-en-legge,The Analects of Confucius (from the Chinese Classics),translation,en,James Legge,The Chinese Classics Vol. I (1893),public_domain,US / CN (译者卒于 1897 年),James Legge 1815-1897；1893 年出版；Project Gutenberg eBook #3330 标注 Public Domain，2002-07-01 发布,https://www.gutenberg.org/ebooks/3330,2026-12-22,textimonium-maintainer
