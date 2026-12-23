@@ -1,5 +1,6 @@
 # 文证 / Textimonium
 
+[![CI](https://github.com/xiaoyu-hue/textimonium/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyu-hue/textimonium/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/Docs-CC%20BY%204.0-lightgrey.svg)](LICENSE-DOCS.md)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
@@ -291,7 +292,7 @@ tests/             # 单元、集成、契约测试
 
 | 层 | 组件 | 版本 | 用途 |
 | --- | --- | --- | --- |
-| 运行时 | Python | 3.11+（验证于 3.12.11） | 服务与内核 |
+| 运行时 | Python | 3.11+（CI 覆盖 3.11 与 3.12） | 服务与内核 |
 | 存储 | SQLite + FTS5 trigram | 3.34.0+（验证于 3.49.1） | 单文件库，全文与子串检索 |
 | 接口 | FastAPI | 0.168.4 | 本机 HTTP 接口 |
 | 接口 | Uvicorn | 0.58.0 | ASGI 服务器 |
@@ -370,7 +371,7 @@ cd apps/web && npm run build      # tsc --noEmit && vite build
 | `tests/unit` | 18 | 坐标解析与生成、逐字校验、授权矩阵、URN 边界 |
 | `tests/integration` | 3 | SQLite 适配器、导入幂等与全链路 |
 | `tests/contract` | 10 | 本机 API 契约：查询、段落、上下文、缺口、错误码映射 |
-| 合计 | 31 | 全部通过（Python 3.12.11 / SQLite 3.49.1） |
+| 合计 | 31 | 全部通过；CI 在 Python 3.11 与 3.12 上各跑一遍 |
 
 前端类型检查与生产构建一并纳入验证：
 
@@ -402,7 +403,7 @@ cd apps/web && npm run build
 - **不做语义检索**：说法与原文用字差异较大时，字面路径可能无命中。
 - **覆盖面取决于标引**：8 条主题坐标是 V0.1 的样例，概念类查询的召回直接受其限制。
 - **短词较慢**：1–2 字查询走 LIKE 全表扫描，故标记 `degraded`；超时会转为拒答并记录缺口。
-- **未做跨平台验证**：当前记录与验证的环境为 Linux；Windows 与 macOS 未纳入验证。
+- **Windows 与 macOS 未验证**：验证环境为 Linux（本地容器与 GitHub Actions `ubuntu-latest`）。
 - **预构建产物入库**：`apps/web/dist/` 随仓库分发（ADR-009），换取零构建启动，代价是仓库体积与「产物与源码可能不同步」的风险，需靠重新构建核对。
 
 ## 错误码
