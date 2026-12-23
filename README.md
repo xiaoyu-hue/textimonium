@@ -2,54 +2,266 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/Docs-CC%20BY%204.0-lightgrey.svg)](LICENSE-DOCS.md)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
+[![Status](https://img.shields.io/badge/Status-v0.1%20preview-orange.svg)](CHANGELOG.md)
 
-面向合法公版与开放许可原典的本地证据引擎。输入问题或原句，输出可逐字核对的原文片段、精确版本与章节坐标，并把同一坐标下的原本与译本并排呈现；库中查不到时直接拒答并记录缺口。不生成摘要，不替读者下结论。
+面向合法公版与开放许可原典的本地证据引擎。
+
+输入一个问题或一句原文，输出**可逐字核对的原文片段、精确版本与章节坐标**，并把同一坐标下的原本与译本并排呈现；库中查不到时直接拒答并写入缺口记录。不生成摘要，不替读者下结论。
 
 名称由 *textus*（文本）与 *testimonium*（证言）合成，含义为「文本亲自作证」。
 
+---
+
+## 目录
+
+- [它解决什么问题](#它解决什么问题)
+- [五条不变量](#五条不变量)
+- [不做什么](#不做什么)
+- [快速开始](#快速开始)
+- [使用方式](#使用方式)
+- [真实示例](#真实示例)
+- [语料与数据](#语料与数据)
+- [架构](#架构)
+- [技术栈](#技术栈)
+- [设计与取舍](#设计与取舍)
+- [开发](#开发)
+- [测试与基准](#测试与基准)
+- [已知限制](#已知限制)
+- [错误码](#错误码)
+- [路线图](#路线图)
+- [许可](#许可)
+- [安全与隐私](#安全与隐私)
+- [贡献](#贡献)
+- [引用与致谢](#引用与致谢)
+
+---
+
+## 它解决什么问题
+
+读者需要确认「这句话出自哪本书、哪个版本、哪一段」时，通用问答系统给出的是**改写过的转述**：看着像原文，实际无法逐字回查；引错了版本、引错了译者，也没有任何提示。学术写作、编辑校对、经典阅读里，这种误差是硬伤。
+
+文证不做改写，只做三件事：
+
+1. **定位**：把问题或原句落到处、章、句的坐标上。
+2. **校验**：拿坐标回库取原文，逐字比对，命中才展示。
+3. **对勘**：同一坐标下的原本与译本分栏并置，差异一眼可见。
+
+查不到就明说查不到，并把这个缺口记下来，作为下一轮补书的依据。
+
 ## 五条不变量
 
-1. 任何显示为「原文」或「译文」的字符串，必须在其对应版本的入库正文中逐字命中。
-2. 译句只能标记为「译文」，原本与译本分列对勘，不合并成一段。
-3. 库中无逐字命中时输出「库中无原文可引」并写入缺口记录，不用相似段落冒充。
-4. 仅公版与开放许可版本允许全文入库与整段展示；其余仅提供坐标与极短摘录。原书公版不推导出译本公版。
-5. 所有计算在本机完成，服务只监听 127.0.0.1，前端无外部网络请求。
+这五条是硬约束，优先于任何功能或性能改动。任何一条被破坏，项目即失去存在理由。
+
+| 编号 | 不变量 | 如何保证 |
+| --- | --- | --- |
+| INV-1 | 任何显示为「原文」或「译文」的字符串，必须在其对应版本的入库正文中逐字命中 | 展示前统一经逐字校验闸门，未命中降级为 `NOT_FOUND` 或拒答 |
+| INV-2 | 译句只能标记为「译文」，原本与译本分列对勘，不合并成一段 | 输出模型按 `expression_type` 分栏，前端只做同坐标并置 |
+| INV-3 | 库中无逐字命中时输出「库中无原文可引」并写入缺口记录，不用相似段落冒充 | 无命中即返回 `status=refusal`，同时写 `gaps` 表 |
+| INV-4 | 仅公版与开放许可版本允许全文入库与整段展示；其余仅给坐标与极短摘录；原书公版不推导出译本公版 | `core/domain/license.py` 的动作矩阵，逐本判定 |
+| INV-5 | 所有计算在本机完成，服务只监听 `127.0.0.1`，前端无外部网络请求 | 服务绑定回环地址；前端只请求同源 `/api`；无遥测与远程字体 |
 
 ## 不做什么
 
-不生成摘要或导读、不做语义向量检索、不做心理或医疗诊断、不评价他人、不做账号与云同步、不上传用户查询。V0.1 不承诺「全学科」，只验证单本原典与译本的完整证据链。
+以下都是**有意不做**，不是未完成：
 
-## 快速启动
+- 不生成摘要、导读、评述，不给「某位思想家认为……」这类融合句。
+- 不做语义向量检索：检索结果必须能被逐字回查，向量近邻不满足这个条件（见 ADR-002）。
+- 不做心理、医疗、法律诊断或建议。
+- 不做账号、云同步、公网部署、用户查询上传。
+- V0.1 不承诺「全学科」，只用一本原典加一个译本验证端到端证据链是否成立。
 
-需要 Python 3.11 及以上、SQLite 3.34.0 及以上。前端产物已包含在 `apps/web/dist/`，无需 Node 环境即可运行。为便于零基础使用者免构建启动，V0.1 将静态产物纳入仓库；后续版本可改为随 Release 分发。
+## 快速开始
+
+### 环境要求
+
+| 依赖 | 版本 | 说明 |
+| --- | --- | --- |
+| Python | 3.11 及以上 | 服务层与内核均以此为准 |
+| SQLite | 3.34.0 及以上 | 需要 FTS5 与 `trigram` 分词器 |
+| Node.js | 22 及以上（可选） | 仅在修改前端源码时需要；日常使用不需要 |
+
+### 四步启动
 
 ```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.lock
-python scripts/ingest.py
-uvicorn apps.api.main:app --host 127.0.0.1 --port 8765
+python3.11 -m venv .venv                  # 1. 建虚拟环境
+source .venv/bin/activate                 # Windows: .venv\Scripts\activate
+pip install -r requirements.lock          # 2. 按锁文件安装，版本可复现
+python scripts/ingest.py                  # 3. 导入示例语料，生成 textimonium.db
+uvicorn apps.api.main:app --host 127.0.0.1 --port 8765   # 4. 启动本机服务
 ```
 
-浏览器打开 http://127.0.0.1:8765 。
+浏览器打开 <http://127.0.0.1:8765> 即可使用。前端产物已随仓库提供（`apps/web/dist/`），无需 Node 环境。
 
-若需修改前端源码，在 `apps/web` 下执行 `npm install`、`npm run dev` 与 `npm run build`，构建产物输出到 `apps/web/dist/`，由本机服务直接托管。
+导入成功时会输出段落统计，形如：
+
+```text
+导入完成：{'skipped': 0, 'passages': 971, 'expressions': 2}，对齐 470 条，主题坐标 8 条
+```
+
+导入是幂等的：重复执行不会产生重复段落，只会跳过已存在的内容。
+
+### 确认服务正常
+
+```bash
+curl http://127.0.0.1:8765/api/health
+# {"status":"ok","sqlite":"3.49.1","passages":971}
+```
+
+`sqlite` 为运行时 SQLite 版本，`passages` 为库中段落总数。数字对不上说明第 3 步没跑成功。
+
+## 使用方式
+
+### 网页界面
+
+- **查询框**：输入概念问题（`仁是什么`）、原句片段（`學而時習之`）或观点求证（`人性可改变吗`）。
+- **结果分组**：按 `concept`（概念坐标）、`fragment`（字面片段）、`stance`（观点对照）三路呈现，同组内按坐标排序。
+- **对勘区**：点开任一条，右侧显示同坐标下的全部版本，原文与译本分栏。
+- **上下文**：按坐标向前后展开相邻段落，用于判断该句是否真的回答了问题。
+- **拒答**：无逐字命中时显示「库中无原文可引」，并提示缺口已记录。
+- **状态**：加载、错误、空结果、短词降级四种状态各有独立呈现。
+
+### 本机 API
+
+服务同时是本机 API，前端只是它的一个消费者。`/docs`（Swagger）与 `/redoc` 在 V0.1 关闭，接口以下表为准。
+
+| 方法 | 路径 | 作用 | 主要参数 |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | 探活；返回运行时 SQLite 版本与段落总数 | — |
+| `GET` | `/api/catalog` | 书目：`works` 与 `expressions`，含每本的语言、译者、许可状态与凭证 | — |
+| `POST` | `/api/query` | 三路查询，返回分组命中或拒答 | `query`（1–500 字，必填）、`include_routes`（默认三路全开）、`limit_per_route`（1–50，默认 10） |
+| `GET` | `/api/passages/{urn}` | 按坐标取单段，附同坐标下的全部对照版本 | CTS URN |
+| `GET` | `/api/context/{urn}` | 取该坐标的前后段落序列，供展开阅读 | CTS URN |
+| `GET` | `/api/gaps` | 查缺口记录（拒答时自动写入） | `limit`（默认 100，上限 500） |
+| `POST` | `/api/admin/ingest` | 本机维护：重跑导入，与命令行等价且幂等 | — |
+
+`/api/admin/ingest` 是无鉴权的本机维护接口，因为它只能被 `127.0.0.1` 访问。**不要把本服务反向代理到公网**。
+
+### 坐标（CTS URN）
+
+所有结果都带一个可长期引用的坐标，语法遵循 CTS URN：
+
+```text
+urn:cts:{命名空间}:{textgroup}.{work}.{version}:{章}.{节}[@{起始字符偏移}-{结束字符偏移}]
+```
+
+真实示例：
+
+```text
+urn:cts:textimonium:analects.confucian_analects.analects-zh-original:1.1@0-41
+urn:cts:textimonium:analects.confucian_analects.analects-en-legge:1.1
+```
+
+规则：
+
+- `version` 是版本标识（`analects-zh-original`、`analects-en-legge`），不同版本共享同一套逻辑坐标（`1.1`）。
+- 字符级子引用（`@start-end`）必须携带 `version`，且偏移成对出现、`end > start`。
+- 坐标非法时返回 `E-002`，不返回空结果。
 
 ## 真实示例
 
-V0.1 内置《論語》中文原文（Project Gutenberg #23839，公版）与 James Legge 1893 年英译（Project Gutenberg #3330，公版）。两版共享 470 个卷章坐标，逐本授权依据见 `corpora/LICENSES.csv`。
+V0.1 内置《論語》中文原文（Project Gutenberg #23839，公版）与 James Legge 1893 年英译（Project Gutenberg #3330，公版）。两版共享 470 个卷章坐标，请求结果如下（真实响应，已删减次要字段）：
+
+```bash
+curl -s -X POST http://127.0.0.1:8765/api/query \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"学而时习之"}'
+```
+
+```json
+{
+  "status": "ok",
+  "degraded": false,
+  "groups": [
+    {
+      "route": "concept",
+      "hits": [
+        {
+          "urn": "urn:cts:textimonium:analects.confucian_analects.analects-zh-original:1.1@0-41",
+          "logical_passage": "1.1",
+          "expression_type": "original",
+          "language": "zh-Hant",
+          "license_status": "public_domain",
+          "quote": "子曰：「學而時習之，不亦說乎？有朋自遠方來，不亦樂乎？人不知而不慍，不亦君子乎？」",
+          "char_start": 0,
+          "char_end": 41,
+          "verification": "VERBATIM_OK",
+          "counterparts": [
+            {
+              "expression_id": "analects-en-legge",
+              "expression_type": "translation",
+              "translator": "James Legge",
+              "quote": "1. The Master said, 'Is it not pleasant to learn with a constant perseverance and application? ...",
+              "verification": "VERBATIM_OK"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+库中没有的领域，返回明确拒答并记录缺口：
+
+```json
+{"status":"refusal","reason":"NO_VERBATIM_EVIDENCE","message":"库中无原文可引","gap_recorded":true}
+```
+
+五类查询的预期行为：
 
 | 提问 | 路径 | 预期输出 |
-|---|---|---|
-| 仁是什么 | 概念主题坐标 | 1.2、12.1、6.28 三处原文及英译对照 |
-| 學而時習之 | 字面片段 | 1.1 逐字命中，显示上下文与英译 |
-| 學 | 短词降级 | LIKE 降级命中，提示扫描较慢，仍逐字校验 |
-| 人性可改变吗 | 观点对照 | 英译 17.2 与 17.3 并置，标注「说法冲突」 |
-| 量子纠缠实验验证 | 拒答 | 「库中无原文可引」，写入缺口表 |
+| --- | --- | --- |
+| `仁是什么` | 概念主题坐标 | 1.2、12.1、6.28 三处原文及英译对照 |
+| `學而時習之` | 字面片段 | 1.1 逐字命中，显示上下文与英译 |
+| `學` | 短词降级 | LIKE 降级扫描，提示较慢，仍逐字校验 |
+| `人性可改变吗` | 观点对照 | 英译 17.2 与 17.3 并置，标注「说法冲突」 |
+| `量子纠缠实验验证` | 拒答 | 「库中无原文可引」，写入缺口表 |
 
-逐字校验按原文用字执行，不做简繁转换。输入简体「学而时习之」不会作为字面片段命中繁体原文，但可通过人工标引的概念别名定位到对应原句；展示的引文始终是原文逐字字面。
+逐字校验按原文用字执行，**不做繁简转换**。输入简体「学而时习之」不会作为字面片段命中繁体原文，但可通过人工标引的概念别名定位到对应原句；展示出来的引文始终是原文逐字字面。
 
-## 架构与目录
+## 语料与数据
+
+| 项目 | 内容 |
+| --- | --- |
+| 作品 | 《論語》 |
+| 版本 | 中文原文（Gutenberg #23839）；James Legge 英译（Gutenberg #3330，1893） |
+| 段落 | 971 段（中文 489、英文 482） |
+| 对齐坐标 | 470 个卷章坐标，原本与译本一一对应 |
+| 主题坐标 | 8 条人工审核记录（`approved` 才参与检索） |
+| 授权状态 | 两版均为公版，逐本登记于 `corpora/LICENSES.csv` |
+
+目录约定：
+
+```text
+corpora/
+├── LICENSES.csv                 # 逐本授权台账：辖区、凭证、来源、核对人与时间
+├── NOTICE.md                    # 语料许可声明（不适用 MIT / CC BY 4.0）
+├── sample_book/                 # 入库正文，保留来源方原始头尾声明
+└── topic_maps/                  # 主题坐标映射，含标引依据与审核状态
+```
+
+新增一本书需要同时提供：授权凭证、切段规则、主题映射数据，并在 `corpora/LICENSES.csv` 追加一行。缺授权记录的文本默认拒绝入库（见 `core/domain/license.py` 的 `OWNED_UNVERIFIED` 分支）。
+
+## 架构
+
+分四层，依赖只允许向内：
+
+```text
+apps/web/         React 前端：查询、分组、对勘、上下文、四态
+      │  HTTP（同源 /api）
+apps/api/         FastAPI 本机接口：查询、段落、上下文、书目、缺口、维护
+      │  依赖倒置
+core/services/    编排：三路查询路由、逐字校验闸门、并置与拒答、六步幂等导入
+core/domain/      纯数据与规则：CTS 坐标、版本模型、授权矩阵、错误码（仅标准库）
+core/ports/       端口：仓储、检索、主题索引三个最小接口
+      │  实现
+adapters/sqlite/  SQLite 适配：FTS5 trigram 外部内容表、同步触发器、1–2 字 LIKE 降级
+adapters/parsers/ 语料结构解析（按书定制切段规则）
+adapters/topics/  主题坐标索引实现
+```
+
+目录树：
 
 ```text
 core/domain/       # 坐标、模型、授权规则、错误码，纯标准库
@@ -59,23 +271,164 @@ adapters/sqlite/   # SQLite 实现、FTS5 trigram、schema 与触发器
 adapters/parsers/  # 语料结构解析
 adapters/topics/   # 主题坐标索引实现
 apps/api/          # FastAPI 本机接口，仅监听 127.0.0.1
-apps/web/          # React + TypeScript + Tailwind + shadcn/ui 源码组件
+apps/web/          # React + TypeScript + Tailwind + shadcn/ui 组件源码
 corpora/           # 合法语料、逐本授权清单、主题映射数据
-docs/              # PRD、架构、实施计划、版本矩阵、基准、验收清单、ADR 索引
+docs/              # PRD、架构、实施计划、版本矩阵、基准、验收清单、ADR
+scripts/           # 导入与基准脚本
 tests/             # 单元、集成、契约测试
 ```
 
-完整设计见 `docs/01-PRD.md`、`docs/02-ARCHITECTURE.md`、`docs/03-IMPLEMENTATION-PLAN.md`、`docs/04-VERSION-MATRIX.md`。
+一次查询的路径：
 
-## 验证
+1. `plan_query` 归一化输入，同时向主题索引与 FTS5 检索取候选；短于 3 字时标记 `degraded` 并走 LIKE 降级。
+2. 命中主题坐标则按 `stance` 归入 `stance` 或 `concept` 路；命中字面片段则归入 `fragment` 路；两路皆空则按 `degraded` 决定分组标签。
+3. `present` 逐条回库取正文、执行逐字校验、按许可决定全文或摘录、附同坐标对照版本。
+4. 全部未命中则构造拒答，并写入缺口记录。
+
+完整设计见 `docs/02-ARCHITECTURE.md`。
+
+## 技术栈
+
+| 层 | 组件 | 版本 | 用途 |
+| --- | --- | --- | --- |
+| 运行时 | Python | 3.11+（验证于 3.12.11） | 服务与内核 |
+| 存储 | SQLite + FTS5 trigram | 3.34.0+（验证于 3.49.1） | 单文件库，全文与子串检索 |
+| 接口 | FastAPI | 0.168.4 | 本机 HTTP 接口 |
+| 接口 | Uvicorn | 0.58.0 | ASGI 服务器 |
+| 接口 | Pydantic | 2.14.4 | 请求响应模型与校验 |
+| 前端 | React / React DOM | 19.3.1 | 界面 |
+| 前端 | TypeScript | 7.1.2 | 类型检查（`tsc --noEmit`） |
+| 前端 | Vite | 8.4.5 | 开发服务器与生产构建 |
+| 前端 | Tailwind CSS | 4.3.5 | 样式与设计令牌 |
+| 前端 | TanStack Query | 5.108.9 | 请求缓存与状态 |
+| 前端 | Zustand | 5.1.1 | 轻量 UI 状态 |
+| 前端 | Radix Slot / react-resizable-panels / Lucide | 1.5.4 / 4.27.7 / 1.95.0 | 组件原语、对勘分栏、图标 |
+| 测试 | pytest + httpx | 9.2.0 / 0.29.0 | 单元、集成、契约测试 |
+
+完整锁定的传递依赖见 `requirements.lock` 与 `apps/web/package-lock.json`，逐项许可见 `THIRD-PARTY-NOTICES.md`。
+
+## 设计与取舍
+
+每个决策都记在 `docs/02-ARCHITECTURE.md` 第 12 节，这里只列结论与代价。
+
+| 决策 | 选择 | 代价 |
+| --- | --- | --- |
+| ADR-001 | SQLite 单文件作为唯一数据库 | 单机友好、零运维；扩展到千万字级需重新评估检索器 |
+| ADR-002 | 用显式主题坐标索引，不用向量检索 | 结果可审计、可回查；覆盖面取决于人工标引量，不做「语义相似」兜底 |
+| ADR-003 | 逐字校验独立于检索引擎 | 换检索引擎不影响不变量；多一次回库查询 |
+| ADR-004 | 坐标采用 CTS URN + IFLA LRM 分层 | 可与古典学工具链互通；实现与表达成本高于自增 ID |
+| ADR-005 | 内核为纯 Python 库，不 import 框架 | 内核可单测、可替换外层；需自建端口层 |
+| ADR-006 | 前端按需裁剪依赖 | 体积与攻击面可控；组件需自己拼装，不用重型 UI 框架 |
+| ADR-007 | 代码与语料许可分离 | 合规边界清晰；维护者须持续核查授权台账 |
+| ADR-008 | 不做账号、云同步与公网部署 | 隐私最强、部署最简单；无法多设备协同 |
+| ADR-009 | 前端静态产物纳入仓库 | 零基础用户免构建启动；仓库体积增加（构建产物约 340 KB） |
+| ADR-010 | 每请求独立 SQLite 连接 | 规避线程亲和问题；连接开销可接受（基准见下） |
+
+## 开发
+
+### 本地开发环境
+
+后端与前端分开运行，前端开发服务器把 `/api` 代理到本机 8765：
+
+```bash
+# 终端一：后端
+source .venv/bin/activate
+python scripts/ingest.py
+uvicorn apps.api.main:app --host 127.0.0.1 --port 8765 --reload
+
+# 终端二：前端热更新（127.0.0.1:5173，/api 代理到 8765）
+cd apps/web
+npm install
+npm run dev
+```
+
+改完前端后重新构建产物，`public/` 下的第三方许可清单会自动复制进 `dist/`：
+
+```bash
+cd apps/web && npm run build      # tsc --noEmit && vite build
+```
+
+### 代码约束
+
+- 核心不变量 INV-1 至 INV-5 优先于任何功能或性能改动。
+- `core/` 不得 import FastAPI、sqlite3 或前端相关模块；展示判定只出现在 `core/services`。
+- 单源文件目标不超过 300 行；超出按职责拆分。
+- 涉及坐标、逐字校验、授权门控、拒答的改动必须同时新增测试。
+- 前端禁止 `dangerouslySetInnerHTML`，引文以 React 文本节点渲染；颜色走设计令牌，不硬编码。
+- 新增依赖前先回答：解决哪个具体需求、现有依赖能否完成、传递依赖与许可义务、移除成本。
+
+## 测试与基准
+
+### 测试
 
 ```bash
 .venv/bin/python -m pytest -q
+```
+
+| 套件 | 用例数 | 覆盖内容 |
+| --- | --- | --- |
+| `tests/unit` | 18 | 坐标解析与生成、逐字校验、授权矩阵、URN 边界 |
+| `tests/integration` | 3 | SQLite 适配器、导入幂等与全链路 |
+| `tests/contract` | 10 | 本机 API 契约：查询、段落、上下文、缺口、错误码映射 |
+| 合计 | 31 | 全部通过（Python 3.12.11 / SQLite 3.49.1） |
+
+前端类型检查与生产构建一并纳入验证：
+
+```bash
 cd apps/web && npm run build
+```
+
+### 查询基准
+
+```bash
 .venv/bin/python scripts/benchmark.py
 ```
 
-当前状态：31 项测试全部通过；前端类型检查与生产构建通过；100 条查询基准 P95 为 2.38 ms。逐项验收见 `docs/QA-CHECKLIST.md`。
+脚本取库中若干 3 字片段、概念问题、观点对照、短词降级与库外拒答，凑满 100 条，统计 P50 / P95 / 最大值。
+
+| 环境 | 日期 | 样本 | P50 | P95 | 最大 |
+| --- | --- | --- | --- | --- | --- |
+| Python 3.11.1 / SQLite 3.45.1，单机本地（`docs/BENCHMARK.md` 基线） | 2026-12-22 | 100 | 0.65 ms | 2.38 ms | 16.90 ms |
+| Python 3.12.11 / SQLite 3.49.1，2 vCPU 容器，3 GB 内存 | 2026-12-23 | 100 | 23.97 ms | 96.14 ms | 113.25 ms |
+
+两次测量差一个数量级，说明该指标对 CPU 与运行环境高度敏感。设计门槛是 P95 小于 300 ms，两者都满足；但**引用性能数字时必须带上环境**，否则没有意义。复跑请以本机结果为准，并把环境一并记录。
+
+`docs/BENCHMARK.md` 记录测量方法与设计目标，逐项验收清单见 `docs/QA-CHECKLIST.md`。
+
+## 已知限制
+
+- **只有一本书**：V0.1 仅《論語》原文与 Legge 英译。语料之外的任何问题都会拒答，这是设计而非故障。
+- **不做繁简转换**：简体输入不命中繁体字面，只能经人工标引的概念别名定位。
+- **不做语义检索**：说法与原文用字差异较大时，字面路径可能无命中。
+- **覆盖面取决于标引**：8 条主题坐标是 V0.1 的样例，概念类查询的召回直接受其限制。
+- **短词较慢**：1–2 字查询走 LIKE 全表扫描，故标记 `degraded`；超时会转为拒答并记录缺口。
+- **未做跨平台验证**：当前记录与验证的环境为 Linux；Windows 与 macOS 未纳入验证。
+- **预构建产物入库**：`apps/web/dist/` 随仓库分发（ADR-009），换取零构建启动，代价是仓库体积与「产物与源码可能不同步」的风险，需靠重新构建核对。
+
+## 错误码
+
+领域错误统一为 `{code, message, detail}`，HTTP 状态映射：`E-006` → 503，`E-005` → 404，其余 → 400。
+
+| 错误码 | 含义 | 典型触发 |
+| --- | --- | --- |
+| `E-001` | 查询为空或参数格式错误 | 空白查询、`limit_per_route` 越界 |
+| `E-002` | CTS 坐标语法错误 | 偏移不成对、`end <= start`、缺 `version` |
+| `E-003` | 授权不足，禁止该操作 | 对 `restricted` 版本请求全文入库或整段展示 |
+| `E-004` | 短词降级扫描超时 | 错误码已定义，V0.1 未启用：短词无命中时按拒答处理，缺口原因记为 `DEGRADED_TIMEOUT` |
+| `E-005` | 坐标指向的段落不存在 | URN 合法但库中无该段 |
+| `E-006` | 本机数据库不可用 | 库文件缺失、schema 未初始化 |
+| `E-007` | 导入批次缺少授权登记记录 | 新语料未在 `LICENSES.csv` 登记 |
+| `E-008` | 导入批次出现坐标冲突 | 同一坐标被两段正文占用 |
+| `E-009` | 违反核心不变量 | 展示未通过逐字校验的文本 |
+
+## 路线图
+
+| 版本 | 范围 | 关键约束 |
+| --- | --- | --- |
+| V0.1（当前） | 单本公版原典 + 1 个合法译本；主题坐标索引与 FTS5 子串检索；逐字校验闸门；原本/译本并置；拒答与缺口；本机 API 与网页界面 | 零模型、零外部服务、规则与数据可人工审阅 |
+| V0.2 | 受控词表与章节结构扩展；多本书库；导入工具链完善；缺口回看界面 | 保持内核接口不变 |
+| V0.3 | 本地模型仅做「问题到坐标」路由的可选插件，可开关、可卸载 | 不生成文字，不改变证据闸门与并置输出 |
+| V1.0 | 学科分类轴（LCC 或中图法）、TEI P5 完整导入导出、多语料适配器、社区映射数据贡献流程 | 数据层与代码层许可持续分离 |
 
 ## 许可
 
@@ -99,6 +452,21 @@ cd apps/web && npm run build
 
 `corpora/` 中的文本与代码许可分离，逐本授权、辖区与来源凭证记录在 `corpora/LICENSES.csv`。向仓库贡献语料前须先完成授权核验并登记，缺授权的文本不得入库。
 
+## 安全与隐私
+
+- 服务只监听 `127.0.0.1`，不提供公网入口；查询内容不出本机。
+- 前端无外部网络请求、无遥测、无远程字体，引文以文本节点渲染，不使用 `dangerouslySetInnerHTML`。
+- 本机不保存用户身份信息；库中只存语料与缺口记录（`gaps` 表含查询原文，供补书复盘，可随时清空）。
+- 安全与合规问题（许可门控绕过、逐字校验绕过、坐标越权读取等）请按 [`SECURITY.md`](SECURITY.md) 的方式私密报告，不要开公开 Issue。
+
 ## 贡献
 
-提交格式 `type(scope): content`。新增书库须同时提供授权凭证、切段规则与主题映射数据；新增涉及坐标、逐字校验、授权门控或拒答的改动须附对应测试。详见 `CONTRIBUTING.md`。
+提交格式 `type(scope): content`，`type` 取 `feat`、`fix`、`docs`、`style`、`refactor`、`perf`、`test`、`chore`。
+
+新增书库须同时提供授权凭证、切段规则与主题映射数据；涉及坐标、逐字校验、授权门控或拒答的改动须附对应测试。提交即表示同意按对应许可授权（代码 MIT、文档 CC BY 4.0、语料保留原许可）。详见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+
+## 引用与致谢
+
+若在研究中引用本项目，见 [`CITATION.cff`](CITATION.cff)。引用具体原文时，请引用该书版本与其坐标，而不是本项目。
+
+语料来自 Project Gutenberg：*論語*（eBook #23839，Produced by Wen Yen）与 James Legge 译 *The Analects of Confucius*（eBook #3330）。两书均为公版，原始声明随文本保留。感谢 Project Gutenberg 与分布式校对志愿者的长期工作。
