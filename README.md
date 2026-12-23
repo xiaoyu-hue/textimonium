@@ -468,6 +468,118 @@ cd apps/web && npm run build
 
 ## 引用与致谢
 
-若在研究中引用本项目，见 [`CITATION.cff`](CITATION.cff)。引用具体原文时，请引用该书版本与其坐标，而不是本项目。
+### 引用本项目
 
-语料来自 Project Gutenberg：*論語*（eBook #23839，Produced by Wen Yen）与 James Legge 译 *The Analects of Confucius*（eBook #3330）。两书均为公版，原始声明随文本保留。感谢 Project Gutenberg 与分布式校对志愿者的长期工作。
+软件会持续变大，所以引用时必须带**版本号与引用日期**。当前版本 `0.1.0`（2026-12-22）。项目暂无 DOI，需要可复现定位时用 commit hash（例如 `b4869b3`）代替。
+
+**中文论文（GB/T 7714—2015，顺序编码制）**：
+
+```text
+xiaoyu-hue. 文证(Textimonium): 面向公版与开放许可原典的本地证据引擎: v0.1.0[CP/OL].
+  2026-12-22[2026-12-23]. https://github.com/xiaoyu-hue/textimonium.
+```
+
+`CP` 是 GB/T 7714—2015 中「计算机程序」的文献类型标识，`OL` 表示联机网络载体；电子资源须著录引用日期与访问路径，无出版地、出版者可省略。
+
+**APA 第 7 版**：
+
+```text
+xiaoyu-hue. (2026). Textimonium / 文证 (Version 0.1.0) [Computer software].
+  https://github.com/xiaoyu-hue/textimonium
+```
+
+**MLA 第 9 版**：
+
+```text
+xiaoyu-hue. Textimonium / 文证. Version 0.1.0, 2026, GitHub,
+  github.com/xiaoyu-hue/textimonium.
+```
+
+**BibTeX**（可直接粘贴进 `.bib`）：
+
+```bibtex
+@software{textimonium2026,
+  author  = {{xiaoyu-hue}},
+  title   = {{文证 / Textimonium}: 面向公版与开放许可原典的本地证据引擎},
+  year    = {2026},
+  version = {0.1.0},
+  license = {MIT},
+  url     = {https://github.com/xiaoyu-hue/textimonium},
+  note    = {Accessed: 2026-12-23}
+}
+```
+
+仓库根目录的 [`CITATION.cff`](CITATION.cff) 是上述元数据的机器可读版本，已通过 CFF 1.2.0 校验；GitHub 仓库页右侧「Cite this repository」直接读取该文件。
+
+一处需要你自己补：作者字段目前只有 GitHub 账号 `xiaoyu-hue`，没有公开真名。若期刊要求真实姓名与单位，需要作者本人填写，任何人不得代填。
+
+### 引用具体原文
+
+**引的是书，不是这个工具。** 正确的引用对象是「作品 + 版本（译者）+ 坐标」，本项目只提供定位与校核。
+
+中文原文：
+
+```text
+《論語·學而》第一章：「學而時習之，不亦說乎？」
+（urn:cts:textimonium:analects.confucian_analects.analects-zh-original:1.1；
+底本：Project Gutenberg eBook #23839）
+```
+
+英译（引用译文必须写明译者与译本年份，否则无法回查用词）：
+
+```text
+Confucius, The Analects, trans. James Legge (1893), 1.1:
+"Is it not pleasant to learn with a constant perseverance and application?"
+(urn:cts:textimonium:analects.confucian_analects.analects-en-legge:1.1;
+Project Gutenberg eBook #3330)
+```
+
+四条注意：
+
+1. **同一坐标在不同译本里字面不同**。只写「《論語》1.1」不足以回查，必须带译者或版本标识。
+2. **逻辑坐标不等于纸本页码**。`1.1` 是篇章坐标，纸本页码随出版社变化；两者要对照时请自行按纸本核一遍。
+3. **命名空间不要改写**。本项目用 `textimonium` 命名空间，与 `greekLit` 等官方命名空间并列，不是对方的子集；引用时照抄，不要替换。
+4. **原著公版不等于译本公版**。引用 Legge 译本时，公版依据是译者卒年（1897）与出版年（1893），不是孔子卒年。这是 INV-4 的直接后果。
+
+### 语料来源与致谢
+
+| 作品 | 版本与来源 | 制作 / 译者 | 权利状态 | 原始声明 |
+| --- | --- | --- | --- | --- |
+| 《論語》 | Project Gutenberg eBook [#23839](https://www.gutenberg.org/ebooks/23839)，2007-12-13 发布，2014-01-27 更新 | Produced by Wen Yen | 公版（作者卒于公元前 479 年） | 头部声明与尾部 Project Gutenberg License 完整保留 |
+| *The Analects of Confucius (from the Chinese Classics)* | Project Gutenberg eBook [#3330](https://www.gutenberg.org/ebooks/3330)，2002-07-01 发布，2021-01-08 更新；The Chinese Classics Vol. I，1893 | James Legge（1815–1897） | 公版（译者卒于 1897 年） | 同上 |
+
+逐本授权凭证、辖区判断与核对时间见 [`corpora/LICENSES.csv`](corpora/LICENSES.csv)，许可声明见 [`corpora/NOTICE.md`](corpora/NOTICE.md)。
+
+再分发语料须遵守 [Project Gutenberg License](https://www.gutenberg.org/policy/license.html)：
+
+- 分发任何 Project Gutenberg 作品时，须显著展示其要求的声明句，并附指向完整许可的有效链接（该声明已随两份文本保留）。
+- 不得在未获许可的情况下收费分发；使用「Project Gutenberg」字样作书名、封面或宣传须遵守其商标规则。
+- 在致谢、参考文献或版权页中提及 Project Gutenberg 并附链接，属于其明确允许的用法。
+
+感谢 Project Gutenberg 及其志愿者长期的录入、校对与开放分发工作：没有公版数字语料，这个项目无从建立。
+
+### 标准与规范
+
+| 规范 | 在本项目中的用途 | 出处 | 规范自身的许可 |
+| --- | --- | --- | --- |
+| CTS URN 2.0.rc.1 | 坐标语法与语义（`urn:cts:…`） | C. Blackwell、N. Smith 编，Center for Hellenic Studies 技术工作组，2014 年 2 月，[规范正文](https://cite-architecture.github.io/ctsurn_spec/) | CC BY-SA 4.0（仅覆盖规范文本，不影响本项目代码许可） |
+| IFLA LRM（2017） | 作品 / 内容表达 / 载体的分层，对应 `textgroup.work.version` | P. Riva、P. Le Bœuf、M. Žumer，IFLA FRBR 评审组整合编辑组，2017 年 8 月，2017 年 12 月修订 | CC BY 4.0 |
+| GB/T 7714—2015 | 中文参考文献著录格式 | 国家标准《信息与文献 参考文献著录规则》，全文请以标准出版渠道为准 | 国家标准 |
+| Project Gutenberg License | 语料再分发条件 | [gutenberg.org/policy/license.html](https://www.gutenberg.org/policy/license.html) | Project Gutenberg 自有条款 |
+
+本项目的 URN 解析器只实现该规范中本仓库实际用到的子集（`textgroup.work.version` + 章节节点 + 字符偏移），未实现 exemplar 层与按词选取。
+
+### 上游开源项目
+
+这个项目站在一批成熟开源组件上，全部按各自原有许可使用，明细与版权行见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)：
+
+- **本机服务**：FastAPI、Starlette、Uvicorn、Pydantic。
+- **存储与检索**：SQLite 及其 FTS5 扩展（`trigram` 分词器）。
+- **界面**：React、Vite、Tailwind CSS、Radix UI、TanStack Query、Zustand、Lucide、react-resizable-panels。
+- **工具链**：pytest、httpx、TypeScript、npm。
+
+### 若本项目的输出被用于发表
+
+建议在「方法」或「数据可用性」部分写清三件事：本项目版本（或 commit hash）、被引段落的完整 URN、以及该版本对应的语料来源与授权状态。这样读者才能独立复现同一条证据，而不必信任本项目的输出。
+
+用本项目核对过引文，不等于替原作者背书；本项目只保证「这段字确实在该版本该坐标下逐字存在」。
