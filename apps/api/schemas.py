@@ -42,7 +42,7 @@ def serialize_result(result: QueryResult | RefusalResult) -> dict[str, Any]:
     if isinstance(result, RefusalResult):
         return {
             "status": "refusal",
-            "reason": result.reason,
+            "reason": result.reason.value,
             "message": result.message,
             "gap_recorded": result.gap_recorded,
         }

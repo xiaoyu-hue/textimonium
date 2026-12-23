@@ -34,6 +34,19 @@ class Verification(str, Enum):
     NOT_FOUND = "NOT_FOUND"
 
 
+class RefusalReason(str, Enum):
+    """拒答原因。
+
+    命名即所见：每个值描述「为什么拒答」，不借用机制名。
+    `DEGRADED_TIMEOUT` 保留给降级扫描真的超时（对应 E-004），V0.1 未触发；
+    短词降级后无命中属于「无命中」，用 `DEGRADED_NO_HIT`。
+    """
+
+    NO_VERBATIM_EVIDENCE = "NO_VERBATIM_EVIDENCE"
+    DEGRADED_NO_HIT = "DEGRADED_NO_HIT"
+    DEGRADED_TIMEOUT = "DEGRADED_TIMEOUT"
+
+
 class Stance(str, Enum):
     SUPPORT = "support"
     OPPOSE = "oppose"
@@ -102,7 +115,7 @@ class EvidenceHit:
 
 @dataclass(frozen=True)
 class RefusalResult:
-    reason: str
+    reason: RefusalReason
     message: str
     gap_recorded: bool
 

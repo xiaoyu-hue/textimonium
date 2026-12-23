@@ -323,7 +323,7 @@ urn:cts:textimonium:plato.republic.chi-public:1.2.3@882-910
 | `topic_aliases` | 主题别名与规范化问法 | 100 至 600 |
 | `gap_records` | 拒答缺口留痕 | 按使用增长 |
 | `ingest_audits` | 导入与清洗审计 | 按批次增长 |
-| `schema_meta` | schema 版本号 | 1 |
+| `schema_meta` | schema 版本号（当前 2，迁移脚本见 `adapters/sqlite/migrations/`） | 1 至 N |
 | `passages_fts` | FTS5 trigram 外部内容索引 | 与 `passages` 同步 |
 
 ### 8.2 关键 DDL

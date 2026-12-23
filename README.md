@@ -209,6 +209,8 @@ curl -s -X POST http://127.0.0.1:8765/api/query \
 {"status":"refusal","reason":"NO_VERBATIM_EVIDENCE","message":"库中无原文可引","gap_recorded":true}
 ```
 
+`reason` 的取值即拒答原因本身：`NO_VERBATIM_EVIDENCE`（常规无逐字命中）、`DEGRADED_NO_HIT`（短于 3 字的查询降级扫描后仍无命中）。`DEGRADED_TIMEOUT` 保留给降级扫描真的超时（对应 `E-004`），V0.1 不会产生该值。
+
 五类查询的预期行为：
 
 | 提问 | 路径 | 预期输出 |
@@ -369,9 +371,9 @@ cd apps/web && npm run build      # tsc --noEmit && vite build
 | 套件 | 用例数 | 覆盖内容 |
 | --- | --- | --- |
 | `tests/unit` | 18 | 坐标解析与生成、逐字校验、授权矩阵、URN 边界 |
-| `tests/integration` | 3 | SQLite 适配器、导入幂等与全链路 |
-| `tests/contract` | 10 | 本机 API 契约：查询、段落、上下文、缺口、错误码映射 |
-| 合计 | 31 | 全部通过；CI 在 Python 3.11 与 3.12 上各跑一遍 |
+| `tests/integration` | 6 | SQLite 适配器、导入幂等、全链路、schema 迁移 |
+| `tests/contract` | 11 | 本机 API 契约：查询、段落、上下文、缺口、拒答原因、错误码映射 |
+| 合计 | 35 | 全部通过；CI 在 Python 3.11 与 3.12 上各跑一遍 |
 
 前端类型检查与生产构建一并纳入验证：
 
@@ -402,7 +404,7 @@ cd apps/web && npm run build
 - **不做繁简转换**：简体输入不命中繁体字面，只能经人工标引的概念别名定位。
 - **不做语义检索**：说法与原文用字差异较大时，字面路径可能无命中。
 - **覆盖面取决于标引**：8 条主题坐标是 V0.1 的样例，概念类查询的召回直接受其限制。
-- **短词较慢**：1–2 字查询走 LIKE 全表扫描，故标记 `degraded`；超时会转为拒答并记录缺口。
+- **短词较慢**：1–2 字查询走 LIKE 全表扫描，故标记 `degraded`；无命中时按拒答处理，缺口原因记为 `DEGRADED_NO_HIT`。
 - **Windows 与 macOS 未验证**：验证环境为 Linux（本地容器与 GitHub Actions `ubuntu-latest`）。
 - **预构建产物入库**：`apps/web/dist/` 随仓库分发（ADR-009），换取零构建启动，代价是仓库体积与「产物与源码可能不同步」的风险，需靠重新构建核对。
 
@@ -415,7 +417,7 @@ cd apps/web && npm run build
 | `E-001` | 查询为空或参数格式错误 | 空白查询、`limit_per_route` 越界 |
 | `E-002` | CTS 坐标语法错误 | 偏移不成对、`end <= start`、缺 `version` |
 | `E-003` | 授权不足，禁止该操作 | 对 `restricted` 版本请求全文入库或整段展示 |
-| `E-004` | 短词降级扫描超时 | 错误码已定义，V0.1 未启用：短词无命中时按拒答处理，缺口原因记为 `DEGRADED_TIMEOUT` |
+| `E-004` | 短词降级扫描超时 | 已定义、V0.1 未触发；短词无命中归入 `DEGRADED_NO_HIT`，不借用超时语义 |
 | `E-005` | 坐标指向的段落不存在 | URN 合法但库中无该段 |
 | `E-006` | 本机数据库不可用 | 库文件缺失、schema 未初始化 |
 | `E-007` | 导入批次缺少授权登记记录 | 新语料未在 `LICENSES.csv` 登记 |

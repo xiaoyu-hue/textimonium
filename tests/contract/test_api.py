@@ -103,3 +103,15 @@ def test_error_codes(client):
     assert empty.status_code == 400
     assert empty.json()["code"] == "E-001"
     assert client.get("/api/context/urn:cts:textimonium:analects.confucian_analects.analects-zh-original:99.99").status_code == 404
+
+
+def test_refusal_reason_short_query_no_hit(client):
+    """短词降级后无命中，原因应为 DEGRADED_NO_HIT，而不是借用超时语义。"""
+    r = client.post("/api/query", json={"query": "缠"}).json()
+    assert r["status"] == "refusal"
+    assert r["reason"] == "DEGRADED_NO_HIT"
+    assert r["gap_recorded"] is True
+
+    gaps = client.get("/api/gaps?limit=5").json()["items"]
+    assert gaps[0]["raw_query"] == "缠"
+    assert gaps[0]["reason"] == "DEGRADED_NO_HIT"

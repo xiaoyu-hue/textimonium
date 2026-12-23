@@ -2,6 +2,22 @@
 
 ## 未发布
 
+修复：
+
+- 拒答原因语义修正。旧版把「短词（1–2 字）降级扫描后无命中」记为 `DEGRADED_TIMEOUT`，与真正的扫描超时混淆；现拆为 `RefusalReason` 枚举：`NO_VERBATIM_EVIDENCE`（常规无命中）、`DEGRADED_NO_HIT`（短词降级后无命中）、`DEGRADED_TIMEOUT`（保留给扫描超时，对应 `E-004`，V0.1 未触发）。
+- `POST /api/query` 拒答响应的 `reason` 取值随之变化：短词无命中由 `DEGRADED_TIMEOUT` 改为 `DEGRADED_NO_HIT`。这是一处**对外契约变更**，按下表迁移。
+
+| 旧值 | 新值 | 适用场景 |
+| --- | --- | --- |
+| `DEGRADED_TIMEOUT` | `DEGRADED_NO_HIT` | 查询短于 3 字且降级扫描无命中 |
+| `DEGRADED_TIMEOUT` | `DEGRADED_TIMEOUT` | 降级扫描真的超时（V0.1 不产生） |
+| `NO_VERBATIM_EVIDENCE` | 不变 | 常规查询无逐字命中 |
+
+新增：
+
+- `adapters/sqlite/migrations/`：版本化迁移目录，`002_gap_reason_semantics.sql` 将历史缺口记录中的 `DEGRADED_TIMEOUT` 归并为 `DEGRADED_NO_HIT`；`SCHEMA_VERSION` 升至 2，`init_db` 按版本号顺序执行未应用的脚本。
+- 测试：新增契约用例（短词拒答原因与缺口落库）与三个迁移用例（版本覆盖、历史数据归并、重复执行幂等），测试总数 31 增至 35。
+
 许可：
 
 - 代码沿用 MIT，版权署名改为 `© 2026 xiaoyu-hue`，许可文本恢复为 SPDX 标准原文，不再附加例外条款。
