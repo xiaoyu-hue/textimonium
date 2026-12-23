@@ -21,6 +21,19 @@
 - 主题坐标映射须填写标引依据与审核状态，仅 `approved` 记录参与检索。
 - 提交语料前执行 `python scripts/ingest.py` 与 `.venv/bin/python -m pytest -q`，确认幂等与校验通过。
 
+## 许可
+
+本项目按内容类型分别授权，提交即表示同意按对应许可授权（inbound = outbound）：
+
+| 改动类型 | 适用许可 | 要求 |
+| --- | --- | --- |
+| 源代码（`core/`、`adapters/`、`apps/api/`、`apps/web/src/`、`scripts/`、`tests/`） | MIT，见 `LICENSE` | 保留文件头版权与许可声明，不新增与 MIT 冲突的条款 |
+| 文档与说明文字（`docs/`、根目录 Markdown） | CC BY 4.0，见 `LICENSE-DOCS.md` | 引用他人文字须注明来源与许可，不得引入 ND 或 NC 条款 |
+| 第三方语料（`corpora/`） | 保留原有许可或版权 | 先核验授权并登记 `corpora/LICENSES.csv`，来源声明随文件保留 |
+
+第三方组件不得重新许可。新增或升级依赖须核对上游许可，并同步更新 `THIRD-PARTY-NOTICES.md`。
+原文中的版权声明、许可文本（如 Project Gutenberg 头尾声明）属受保护内容，禁止删除或改写。
+
 ## 版本与文档同步
 
 依赖版本变更须同步更新 `docs/04-VERSION-MATRIX.md`、`requirements.lock` 或 `apps/web/package-lock.json`；架构变更须先更新 `docs/02-ARCHITECTURE.md` 第 12 节 ADR 与正文，再修改代码，两者在同一提交内完成。

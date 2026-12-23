@@ -223,7 +223,9 @@ textimonium/
 ├── README.md
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
-└── LICENSE                          # MIT，仅适用于代码
+├── THIRD-PARTY-NOTICES.md            # 第三方依赖与语料许可索引
+├── LICENSE                          # MIT，仅适用于代码
+└── LICENSE-DOCS.md                  # CC BY 4.0，仅适用于文档文字
 ```
 
 ### 5.2 模块职责与禁止依赖
@@ -732,8 +734,8 @@ App
 ### ADR-007 代码与语料许可分离
 
 - 背景：代码拟以 MIT 开源，语料的版权状态逐本不同。
-- 决策：仓库根 `LICENSE` 仅覆盖代码；`corpora/LICENSES.csv` 逐本记录授权、辖区、凭证与来源；原书公版不推导译本公版。
-- 后果：开源合规边界清晰；维护者须持续核查授权记录。
+- 决策：仓库根 `LICENSE`（MIT）仅覆盖代码，`LICENSE-DOCS.md`（CC BY 4.0）仅覆盖文档文字，两者互不覆盖；`corpora/LICENSES.csv` 逐本记录授权、辖区、凭证与来源；第三方组件与语料保留原有许可，集中登记于 `THIRD-PARTY-NOTICES.md` 与 `corpora/NOTICE.md`；原书公版不推导译本公版。
+- 后果：开源合规边界清晰；维护者须持续核查授权记录，并在依赖变更时同步许可索引。
 - 撤销条件：无。
 
 ### ADR-008 不做账号、云同步与公网部署
