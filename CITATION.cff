@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "引用本项目时请使用以下元数据；引用具体原文时请引用该书版本与其坐标，而不是本项目。"
+title: "文证 / Textimonium"
+abstract: "面向合法公版与开放许可原典的本地证据引擎：输入问题或原句，输出可逐字核对的原文片段、精确版本坐标，并将同一坐标下的原本与译本并排呈现；无逐字命中时拒答并记录缺口。"
+type: software
+authors:
+  - name: "xiaoyu-hue"
+version: 0.1.0
+date-released: 2026-12-22
+license: MIT
+license-url: "https://github.com/xiaoyu-hue/textimonium/blob/main/LICENSE"
+repository-code: "https://github.com/xiaoyu-hue/textimonium"
+url: "https://github.com/xiaoyu-hue/textimonium"
+keywords:
+  - digital humanities
+  - textual scholarship
+  - text alignment
+  - cts urn
+  - local-first
+  - public domain corpora
+  - chinese classics
+  - full-text search
+references:
+  - type: book
+    title: "論語"
+    authors:
+      - name: "Confucius"
+    notes: "Project Gutenberg eBook #23839，公版；Produced by Wen Yen"
+    url: "https://www.gutenberg.org/ebooks/23839"
+  - type: book
+    title: "The Analects of Confucius (from the Chinese Classics)"
+    authors:
+      - name: "James Legge"
+    year: "1893"
+    notes: "Project Gutenberg eBook #3330，公版译本"
+    url: "https://www.gutenberg.org/ebooks/3330"
