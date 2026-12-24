@@ -27,6 +27,7 @@ class Container:
     retriever: Retriever
     topics: TopicIndex
     normalizer: QueryNormalizer
+    public_demo: bool = False
 
 
 def initialize(db_path: str | Path) -> None:
@@ -47,6 +48,7 @@ def get_container(request: Request) -> Iterator[Container]:
             retriever=SqliteRetriever(conn),
             topics=SqliteTopicIndex(conn),
             normalizer=OpenccNormalizer(),
+            public_demo=bool(getattr(request.app.state, "public_demo", False)),
         )
     finally:
         conn.close()

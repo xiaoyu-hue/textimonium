@@ -145,7 +145,10 @@ def _from_topics(
 
 
 def present(
-    plan: RoutePlan, corpus: CorpusRepository, max_excerpt_chars: int = 80
+    plan: RoutePlan,
+    corpus: CorpusRepository,
+    max_excerpt_chars: int = 80,
+    record_gaps: bool = True,
 ) -> QueryResult | RefusalResult:
     """把路由候选转换为可展示证据或拒答结果。"""
     groups: list[tuple[str, list[EvidenceHit]]] = []
@@ -195,10 +198,11 @@ def present(
             if plan.degraded
             else RefusalReason.NO_VERBATIM_EVIDENCE
         )
-        corpus.record_gap(
-            plan.raw_query, ",".join(r.value for r in plan.routes), reason.value
-        )
-        return RefusalResult(reason=reason, message="库中无原文可引", gap_recorded=True)
+        if record_gaps:
+            corpus.record_gap(
+                plan.raw_query, ",".join(r.value for r in plan.routes), reason.value
+            )
+        return RefusalResult(reason=reason, message="库中无原文可引", gap_recorded=record_gaps)
 
     return QueryResult(
         status="ok",

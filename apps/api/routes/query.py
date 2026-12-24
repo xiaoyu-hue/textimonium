@@ -25,4 +25,6 @@ def query(
         limit_per_route=payload.limit_per_route,
         normalizer=container.normalizer,
     )
-    return serialize_result(present(plan, container.corpus))
+    return serialize_result(
+        present(plan, container.corpus, record_gaps=not container.public_demo)
+    )

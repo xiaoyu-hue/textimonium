@@ -27,6 +27,17 @@
 - 新增 `apps/web/public/THIRD-PARTY-LICENSES.txt`：随 `apps/web/dist/` 分发的前端产物第三方许可清单，构建时自动复制。
 - `README` 改为按内容类型的许可表，`CONTRIBUTING` 增加 inbound = outbound 授权说明，`pyproject.toml` 改用 SPDX 许可标识。
 
+## 0.1.3 (未发布，2026-12-24)
+
+新增受支持的公网只读演示模式，默认本机不变量 INV-5 保持不变。
+
+新增：
+
+- `scripts/serve_public.py`：公网预览入口，按部署平台 `PORT` 绑定 `0.0.0.0`，启动时幂等导入已核验公版语料。
+- `create_app(..., public_demo=True)`：不注册 `/api/gaps` 与 `/api/admin/ingest`（拆入 `apps/api/routes/admin.py`），未注册的 `/api/*` 路径返回 404 JSON，不被单页应用兜底。
+- `present(..., record_gaps=False)`：演示模式拒答不写入缺口表，响应如实返回 `gap_recorded=false`。
+- 契约测试 2 项（演示模式隔离与默认本机模式回归），测试总数 61 增至 63；同步 README 与 SECURITY.md 的公网边界。
+
 ## 0.1.2 (未发布，2026-12-24)
 
 接入第二部真实公版原典，用真实扩书验证多书架构与导入工具链。
