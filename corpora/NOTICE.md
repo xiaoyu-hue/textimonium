@@ -16,8 +16,10 @@
 | --- | --- | --- | --- |
 | `sample_book/analects_zh_original.txt` | 《論語》中文原文 | Project Gutenberg eBook #23839 | 公版 |
 | `sample_book/analects_en_legge.txt` | The Analects of Confucius，James Legge 译 | Project Gutenberg eBook #3330 | 公版 |
+| `tao/tao_zh_original.txt` | 《道德經》中文原文 | Project Gutenberg eBook #7337 | 公版 |
+| `tao/tao_en_legge.txt` | The Tao Teh King，James Legge 译 | Project Gutenberg eBook #216 | 公版 |
 
-两份文本均保留了 Project Gutenberg 的完整头部声明与尾部许可文本。使用、再分发或引用其中文本时，
+四份文本均保留了 Project Gutenberg 的完整头部声明与尾部许可文本。使用、再分发或引用其中文本时，
 须遵守 Project Gutenberg License（<https://www.gutenberg.org/policy/license.html>）与所在辖区法律；
 公版状态在美国已确认，其他辖区请自行核验。
 

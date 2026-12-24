@@ -1,0 +1,51 @@
+{
+  "batch_id": "tao-v1",
+  "coordinates": [
+    {
+      "canonical_topic": "道",
+      "stance": "neutral",
+      "target_ref": "tao-zh-original:1",
+      "rationale": "开篇「道可道，非常道」直接论道之不可言说",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "道可道", "alias_type": "exact"},
+        {"alias_text": "什么是道", "alias_type": "question"},
+        {"alias_text": "非常道", "alias_type": "keyword"}
+      ]
+    },
+    {
+      "canonical_topic": "无为",
+      "stance": "neutral",
+      "target_ref": "tao-zh-original:2",
+      "rationale": "「聖人處『無為』之事，行『不言』之教」直接论无为",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "无为", "alias_type": "exact"},
+        {"alias_text": "無為", "alias_type": "exact"},
+        {"alias_text": "什么是无为", "alias_type": "question"}
+      ]
+    },
+    {
+      "canonical_topic": "上善若水",
+      "stance": "neutral",
+      "target_ref": "tao-zh-original:8",
+      "rationale": "「上善若水。水善利萬物而不爭」以水喻不争之德",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "上善若水", "alias_type": "exact"},
+        {"alias_text": "不争", "alias_type": "keyword"}
+      ]
+    },
+    {
+      "canonical_topic": "有与无",
+      "stance": "neutral",
+      "target_ref": "tao-zh-original:11",
+      "rationale": "「有之以為利，無之以為用」直接对举有与无的功用",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "有与无", "alias_type": "exact"},
+        {"alias_text": "无之以为用", "alias_type": "keyword"}
+      ]
+    }
+  ]
+}

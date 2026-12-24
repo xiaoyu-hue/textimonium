@@ -27,6 +27,22 @@
 - 新增 `apps/web/public/THIRD-PARTY-LICENSES.txt`：随 `apps/web/dist/` 分发的前端产物第三方许可清单，构建时自动复制。
 - `README` 改为按内容类型的许可表，`CONTRIBUTING` 增加 inbound = outbound 授权说明，`pyproject.toml` 改用 SPDX 许可标识。
 
+## 0.1.2 (未发布，2026-12-24)
+
+接入第二部真实公版原典，用真实扩书验证多书架构与导入工具链。
+
+新增：
+
+- 《道德經》中文原文（Project Gutenberg #7337，Produced by Ching-yi Chen，公版）与 James Legge 英译（Gutenberg #216，公版），保留来源方完整头尾声明；逐本登记于 `corpora/LICENSES.csv`，声明见 `corpora/NOTICE.md`。
+- `adapters/parsers/tao.py`：按双空行章节边界切分 81 章，中文「第X章」与英译章号一一对应，逻辑坐标统一为 `1` 至 `81`。
+- `corpora/topic_maps/tao.json`：4 条人工审核主题坐标（道、无为、上善若水、有与无），附标引依据。
+- `scripts/ingest.py` 改为数据驱动的多书批量导入（`BookSpec` / `all_books`），主题映射按作品 URN 前缀增量刷新，不再全表清空。
+- 测试：新增《道德經》解析器单测与真实双作品共存集成测试，总数 50 增至 61。
+
+修复：
+
+- 英译解析曾把章内孤立段号误判为章起点，改为以「章间两个空行 + 行首章号」这一确定性排版特征切分，并断言章节序列严格为 1..81。
+
 ## 0.1.1 (未发布，2026-12-23)
 
 面向多书扩展与中文查询体验的 P0 改进，保持 INV-1 至 INV-5 不变。

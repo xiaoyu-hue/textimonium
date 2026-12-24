@@ -54,3 +54,18 @@
 | AC-14 | 简体「学而时习之」命中繁体逐字原文；近似句「学而时习知」仍拒答 | 单测 + 集成测试 + HTTP 实测 | 通过 |
 | AC-15 | 字符级子引用越界偏移返回 `E-002` | 集成测试 + HTTP 实测 | 通过 |
 | AC-16 | 主题坐标引用 `target_ref` 非法格式抛 `InvalidUrnError` | `tests/unit/test_urn.py` | 通过 |
+
+## 2026-12-24 补充验收（0.1.2 未发布）
+
+| 项目 | 内容 |
+|---|---|
+| 日期 | 2026-12-24 |
+| 环境 | Python 3.11.1、SQLite 3.45.1、Node 22.13.0 |
+| 测试命令 | `.venv/bin/python -m pytest -q` → 61 passed；`cd apps/web && npm run build` → 通过；CI 单文件行数上限检查 → 通过 |
+
+| 编号 | 新增检查项 | 方法 | 结果 |
+|---|---|---|---|
+| AC-17 | 《道德經》中英双版各 81 章逐章对齐，第 1、6、8、11、24、68、81 章语义对应 | `tests/unit/test_tao_parser.py` + 导入后 SQL 核对 | 通过 |
+| AC-18 | 真实双作品共存共 1133 段、551 对齐坐标、12 条主题坐标，查询与对勘不串书 | `tests/integration/test_real_multibook.py` + HTTP 实测 | 通过 |
+| AC-19 | 简体「无为」「道可道」命中《道德經》繁体逐字原文并附 Legge 英译 | 集成测试 + HTTP 实测 | 通过 |
+| AC-20 | `scripts/ingest.py` 重复导入幂等，`--refresh-topics` 只刷新目标作品主题坐标 | 契约测试 + 导入实测 | 通过 |
