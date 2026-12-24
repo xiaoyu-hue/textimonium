@@ -63,6 +63,21 @@ def parse_urn(raw: str) -> CtsUrn:
     return CtsUrn(ns, tg, work, version, tuple(passage.split(".")), start_i, end_i)
 
 
+_TARGET_REF_RE = re.compile(
+    r"^([A-Za-z0-9_-]+):([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)$"
+)
+
+
+def parse_target_ref(raw: str) -> tuple[str, str]:
+    """解析主题坐标的 `expression_id:logical_passage` 引用，非法时抛 InvalidUrnError。"""
+    if not isinstance(raw, str):
+        raise InvalidUrnError("主题坐标引用必须为字符串")
+    match = _TARGET_REF_RE.fullmatch(raw.strip())
+    if match is None:
+        raise InvalidUrnError(f"主题坐标引用格式非法：{raw}")
+    return match.group(1), match.group(2)
+
+
 def build_urn(
     namespace: str,
     textgroup: str,

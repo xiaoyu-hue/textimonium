@@ -15,8 +15,9 @@
 ## 1. Python 依赖（`requirements.lock` 锁定版本）
 
 运行 `pip install -r requirements.lock` 后，各包自带的 `LICENSE` 文件为权威文本；本表仅作索引与核对清单。
-其中 `certifi`（MPL-2.0）、`opentelemetry-api`（Apache-2.0）、`packaging`（Apache-2.0 或 BSD-2-Clause，双许可）、
-`typing_extensions`（PSF-2.0）的许可与 MIT 不同，分发时须随附其许可文本与版权声明。
+其中 `certifi`（MPL-2.0）、`opencc-python-reimplemented`（Apache-2.0）、`opentelemetry-api`（Apache-2.0）、
+`packaging`（Apache-2.0 或 BSD-2-Clause，双许可）、`typing_extensions`（PSF-2.0）的许可与 MIT 不同，
+分发时须随附其许可文本与版权声明。
 
 | 组件 | 版本 | 许可（SPDX 或上游声明） | 许可与来源 |
 | --- | --- | --- | --- |
@@ -31,6 +32,7 @@
 | `httpx` | 0.29.0 | BSD-3-Clause | [PyPI](https://pypi.org/project/httpx/0.29.0/) |
 | `idna` | 3.22 | BSD-3-Clause | [PyPI](https://pypi.org/project/idna/3.22/) |
 | `iniconfig` | 2.3.1 | MIT | [PyPI](https://pypi.org/project/iniconfig/2.3.1/) |
+| `opencc-python-reimplemented` | 0.1.7 | Apache-2.0 | [PyPI](https://pypi.org/project/opencc-python-reimplemented/0.1.7/) |
 | `opentelemetry-api` | 1.46.2 | Apache-2.0 | [PyPI](https://pypi.org/project/opentelemetry-api/1.46.2/) |
 | `packaging` | 26.4 | Apache-2.0 OR BSD-2-Clause | [PyPI](https://pypi.org/project/packaging/26.4/) |
 | `pluggy` | 1.7.0 | MIT | [PyPI](https://pypi.org/project/pluggy/1.7.0/) |

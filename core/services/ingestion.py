@@ -7,7 +7,7 @@ from hashlib import sha256
 
 from core.domain.errors import CoordinateConflictError, LicenseDeniedError, LicenseRecordMissingError
 from core.domain.license import INGEST, assert_allowed
-from core.domain.models import Expression, ExpressionType, LicenseStatus, Passage
+from core.domain.models import Expression, ExpressionType, LicenseStatus, Passage, WorkUrn
 from core.ports.corpus import CorpusRepository
 
 
@@ -37,6 +37,7 @@ class IngestBatch:
     passages: dict[str, list[tuple[str, str]]]
     alignments: list[tuple[str, str, str]] = field(default_factory=list)
     input_hash: str = ""
+    work_urn: WorkUrn | None = None
 
     def compute_hash(self) -> str:
         payload = "".join(
@@ -83,7 +84,13 @@ def ingest(batch: IngestBatch, corpus: CorpusRepository) -> dict[str, int]:
     if corpus.has_batch(batch.batch_id, digest):
         return {"skipped": 1, "passages": 0, "expressions": 0}
 
-    corpus.upsert_work(batch.work_id, next(iter(batch.licenses.values())).work_title, batch.author, batch.lcc_class)
+    corpus.upsert_work(
+        batch.work_id,
+        next(iter(batch.licenses.values())).work_title,
+        batch.author,
+        batch.lcc_class,
+        batch.work_urn,
+    )
 
     counts = {"skipped": 0, "passages": 0, "expressions": 0}
     for expression_id, items in batch.passages.items():

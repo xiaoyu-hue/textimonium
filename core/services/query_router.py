@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from core.domain.errors import EmptyQueryError
 from core.domain.models import RouteType, Stance, TopicCoordinate
 from core.ports.corpus import CorpusRepository
+from core.ports.normalizer import IdentityNormalizer, QueryNormalizer
 from core.ports.retriever import FragmentCandidate, Retriever
 from core.ports.topics import TopicIndex
 
@@ -18,6 +19,7 @@ class RoutePlan:
     fragments: list[FragmentCandidate]
     degraded: bool
     routes: tuple[RouteType, ...]
+    fragment_query: str = ""
 
 
 def plan_query(
@@ -26,6 +28,7 @@ def plan_query(
     retriever: Retriever,
     corpus: CorpusRepository,
     limit_per_route: int = 10,
+    normalizer: QueryNormalizer | None = None,
 ) -> RoutePlan:
     """按查询内容并行收集主题索引与字面片段候选。"""
     query = raw_query.strip()
@@ -38,6 +41,23 @@ def plan_query(
     topic_hits = topics.lookup(query)
     degraded = len(query) < 3
     fragment_hits = retriever.search_fragment(query, expression_ids, limit=limit_per_route)
+    fragment_query = query
+
+    # 简体输入不直接命中繁体正文：仅在原字面无候选时生成繁体查询变体，
+    # 且展示引文仍由逐字闸门按库内字面校验（INV-1）。
+    if not topic_hits or not fragment_hits:
+        normalizer = normalizer or IdentityNormalizer()
+        traditional = normalizer.to_traditional(query)
+        if traditional != query:
+            if not topic_hits:
+                topic_hits = topics.lookup(traditional)
+            if not fragment_hits:
+                variant_hits = retriever.search_fragment(
+                    traditional, expression_ids, limit=limit_per_route
+                )
+                if variant_hits:
+                    fragment_hits = variant_hits
+                    fragment_query = traditional
 
     routes: list[RouteType] = []
     if topic_hits:
@@ -57,4 +77,5 @@ def plan_query(
         fragments=fragment_hits,
         degraded=degraded,
         routes=tuple(routes),
+        fragment_query=fragment_query,
     )

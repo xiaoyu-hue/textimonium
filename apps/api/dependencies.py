@@ -8,10 +8,12 @@ from pathlib import Path
 from fastapi import Request
 
 from adapters.sqlite.connection import connect, init_db
+from adapters.text.opencc_normalizer import OpenccNormalizer
 from adapters.sqlite.corpus_repo import SqliteCorpusRepository
 from adapters.sqlite.retriever import SqliteRetriever
 from adapters.topics.file_index import SqliteTopicIndex
 from core.ports.corpus import CorpusRepository
+from core.ports.normalizer import QueryNormalizer
 from core.ports.retriever import Retriever
 from core.ports.topics import TopicIndex
 from dataclasses import dataclass
@@ -24,6 +26,7 @@ class Container:
     corpus: CorpusRepository
     retriever: Retriever
     topics: TopicIndex
+    normalizer: QueryNormalizer
 
 
 def initialize(db_path: str | Path) -> None:
@@ -43,6 +46,7 @@ def get_container(request: Request) -> Iterator[Container]:
             corpus=SqliteCorpusRepository(conn),
             retriever=SqliteRetriever(conn),
             topics=SqliteTopicIndex(conn),
+            normalizer=OpenccNormalizer(),
         )
     finally:
         conn.close()

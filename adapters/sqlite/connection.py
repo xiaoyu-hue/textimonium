@@ -7,7 +7,7 @@ from pathlib import Path
 
 from core.domain.errors import DatabaseUnavailableError
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MIN_SQLITE = (3, 34, 0)
 MIGRATIONS_DIR = Path(__file__).with_name("migrations")
 

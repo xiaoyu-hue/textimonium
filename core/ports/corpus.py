@@ -4,13 +4,15 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from core.domain.models import Expression, Passage
+from core.domain.models import Expression, Passage, WorkUrn
 
 
 class CorpusRepository(Protocol):
     def get_expression(self, expression_id: str) -> Expression | None: ...
 
     def get_work_title(self, work_id: str) -> str: ...
+
+    def get_work_urn(self, work_id: str) -> WorkUrn: ...
 
     def list_expressions(self) -> list[Expression]: ...
 
@@ -33,10 +35,20 @@ class CorpusRepository(Protocol):
     def list_logical_passages(self, expression_id: str) -> list[str]: ...
 
     def get_counterparts(
-        self, logical_passage: str, exclude_expression_id: str
+        self,
+        logical_passage: str,
+        exclude_expression_id: str,
+        work_id: str | None = None,
     ) -> list[Passage]: ...
 
-    def upsert_work(self, work_id: str, title: str, author: str, lcc_class: str | None) -> None: ...
+    def upsert_work(
+        self,
+        work_id: str,
+        title: str,
+        author: str,
+        lcc_class: str | None,
+        urn: WorkUrn | None = None,
+    ) -> None: ...
 
     def upsert_expression(self, expression: Expression) -> None: ...
 

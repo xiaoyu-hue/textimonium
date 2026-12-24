@@ -15,13 +15,14 @@ sys.path.insert(0, str(ROOT))
 from adapters.parsers.analects import parse_en, parse_zh
 from adapters.sqlite.connection import connect, init_db
 from adapters.sqlite.corpus_repo import SqliteCorpusRepository
-from core.domain.models import ExpressionType, LicenseStatus, Stance
-from core.domain.urn import build_urn
+from core.domain.models import ExpressionType, LicenseStatus, Stance, WorkUrn
+from core.domain.urn import build_urn, parse_target_ref
 from core.services.ingestion import IngestBatch, LicenseRow, ingest
 
 WORK_ID = "confucian_analects"
 AUTHOR = "Confucius"
 LCC_CLASS = "PL2470"
+WORK_URN = WorkUrn("textimonium", "analects", WORK_ID)
 
 
 def load_licenses(path: Path) -> dict[str, LicenseRow]:
@@ -45,15 +46,15 @@ def load_licenses(path: Path) -> dict[str, LicenseRow]:
     return rows
 
 
-def load_topic_maps(conn, topic_dir: Path) -> int:
+def load_topic_maps(conn, topic_dir: Path, work_urn: WorkUrn = WORK_URN) -> int:
     count = 0
     for path in sorted(topic_dir.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         for item in data["coordinates"]:
-            expr_id, logical = item["target_ref"].split(":", 1)
+            expr_id, logical = parse_target_ref(item["target_ref"])
             urn = str(
                 build_urn(
-                    "textimonium", "analects", WORK_ID, expr_id, logical
+                    work_urn.namespace, work_urn.textgroup, work_urn.work, expr_id, logical
                 )
             )
             cur = conn.execute(
@@ -106,16 +107,18 @@ def main(argv: list[str] | None = None) -> None:
         licenses=licenses,
         passages=passages,
         alignments=alignments,
+        work_urn=WORK_URN,
     )
     conn = connect(args.db)
     try:
         init_db(conn)
         with conn:
-            stats = ingest(batch, SqliteCorpusRepository(conn))
+            repo = SqliteCorpusRepository(conn)
+            stats = ingest(batch, repo)
             if stats["skipped"] == 0 or args.refresh_topics:
                 conn.execute("DELETE FROM topic_aliases")
                 conn.execute("DELETE FROM topic_coordinates")
-                topics = load_topic_maps(conn, corpora / "topic_maps")
+                topics = load_topic_maps(conn, corpora / "topic_maps", repo.get_work_urn(WORK_ID))
             else:
                 topics = 0
         print(f"导入完成：{stats}，对齐 {len(alignments)} 条，主题坐标 {topics} 条")

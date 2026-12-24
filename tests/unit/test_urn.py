@@ -1,7 +1,7 @@
 import pytest
 
 from core.domain.errors import InvalidUrnError
-from core.domain.urn import build_urn, parse_urn
+from core.domain.urn import build_urn, parse_target_ref, parse_urn
 
 
 def test_parse_full_urn():
@@ -36,3 +36,13 @@ def test_invalid_urn(raw):
 def test_build_urn_roundtrip():
     urn = build_urn("textimonium", "analects", "confucian_analects", "analects-zh-original", "2.3", 5, 20)
     assert parse_urn(str(urn)) == urn
+
+
+def test_parse_target_ref_valid():
+    assert parse_target_ref("analects-zh-original:1.2.3") == ("analects-zh-original", "1.2.3")
+
+
+@pytest.mark.parametrize("raw", ["", "1.1", "a:", ":1.1", "a:b:c", "a:1..2", "a:1.1@0-3"])
+def test_parse_target_ref_invalid(raw):
+    with pytest.raises(InvalidUrnError):
+        parse_target_ref(raw)

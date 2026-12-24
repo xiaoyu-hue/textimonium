@@ -22,10 +22,33 @@
 
 - 代码沿用 MIT，版权署名改为 `© 2026 xiaoyu-hue`，许可文本恢复为 SPDX 标准原文，不再附加例外条款。
 - 新增 `LICENSE-DOCS.md`：文档采用 CC BY 4.0（SPDX：`CC-BY-4.0`），附官方法律文本与署名格式。
-- 新增 `THIRD-PARTY-NOTICES.md`：逐项登记 22 个 Python 依赖与 14 个前端直接依赖的许可，声明第三方保留原有许可。
+- 新增 `THIRD-PARTY-NOTICES.md`：逐项登记 Python 依赖与 14 个前端直接依赖的许可，声明第三方保留原有许可。
 - 新增 `corpora/NOTICE.md`：明确 `corpora/` 语料不适用 MIT 与 CC BY 4.0，Project Gutenberg 头尾声明随文件保留。
 - 新增 `apps/web/public/THIRD-PARTY-LICENSES.txt`：随 `apps/web/dist/` 分发的前端产物第三方许可清单，构建时自动复制。
 - `README` 改为按内容类型的许可表，`CONTRIBUTING` 增加 inbound = outbound 授权说明，`pyproject.toml` 改用 SPDX 许可标识。
+
+## 0.1.1 (未发布，2026-12-23)
+
+面向多书扩展与中文查询体验的 P0 改进，保持 INV-1 至 INV-5 不变。
+
+新增：
+
+- 作品级 CTS URN 字段：迁移 `003_work_urn_fields.sql` 为 `works` 表增加 `urn_namespace`、`urn_textgroup`、`urn_work`，`SCHEMA_VERSION` 升至 3；`IngestBatch.work_urn` 与 `WorkUrn` 值对象让新增作品无需改动展示层代码。
+- 查询侧简繁候选：`core/ports/normalizer.py` 定义 `QueryNormalizer` 端口，`adapters/text/opencc_normalizer.py` 基于 OpenCC 0.1.7（Apache-2.0）生成繁体候选；仅在原字面与主题别名均无候选时触发，展示引文仍由逐字闸门按入库字面裁定。内核 `core/` 保持零第三方依赖。
+- 主题坐标引用校验：`parse_target_ref` 严格校验 `expression_id:logical_passage`，非法数据不再抛出未捕获的 `ValueError`。
+- `GET /api/passages/{urn}` 对字符级子引用做段落范围校验，越界偏移返回 `E-002`，避免 Python 负索引切片产生位置错误的引文。
+- CI 增加单源文件 300 行上限检查，兑现 NFR-08。
+
+修复：
+
+- `get_counterparts` 按 `work_id` 过滤，消除不同作品共享同一逻辑坐标（如 `1.1`）时的对照串扰；`/api/query` 与 `/api/passages/{urn}` 均传入作品范围。
+- `presenter.py` 移除写死的 `analects` 坐标常量，URN 全部由作品与版本数据生成。
+- `docs/01-PRD.md` 中《理想国》「正义是什么」等与 V0.1 语料不符的示例改为《論語》「仁是什么」等真实用例。
+
+依赖与测试：
+
+- `requirements.lock` 新增 `opencc-python-reimplemented==0.1.7`，同步更新 `THIRD-PARTY-NOTICES.md` 与 `docs/04-VERSION-MATRIX.md`。
+- 新增多书合成语料集成测试、OpenCC 适配器单测与主题坐标引用边界测试；测试总数 35 增至 50，全部通过。
 
 ## 0.1.0 (2026-12-22)
 

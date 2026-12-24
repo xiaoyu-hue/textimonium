@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from core.domain.errors import InvalidUrnError
 from core.domain.models import (
     EvidenceHit,
     Expression,
@@ -15,15 +16,11 @@ from core.domain.models import (
     TopicCoordinate,
     Verification,
 )
-from core.domain.urn import build_urn
+from core.domain.urn import build_urn, parse_target_ref
 from core.ports.corpus import CorpusRepository
 from core.services.authorization import resolve_display
 from core.services.query_router import RoutePlan
 from core.services.verbatim import verify
-
-NAMESPACE = "textimonium"
-TEXTGROUP = "analects"
-WORK = "confucian_analects"
 
 
 def _make_hit(
@@ -46,10 +43,11 @@ def _make_hit(
         verdict = verify(body, quote, char_start)
         if verdict.status is not Verification.VERBATIM_OK:
             return None
+    work_urn = corpus.get_work_urn(expression.work_id)
     urn = build_urn(
-        NAMESPACE,
-        TEXTGROUP,
-        WORK,
+        work_urn.namespace,
+        work_urn.textgroup,
+        work_urn.work,
         expression.expression_id,
         logical_passage,
         verdict.abs_start,
@@ -74,7 +72,12 @@ def _make_hit(
 def _attach_counterparts(
     hit: EvidenceHit, corpus: CorpusRepository, seen: set[str], max_excerpt_chars: int
 ) -> None:
-    for passage in corpus.get_counterparts(hit.urn.logical_passage, hit.expression_id):
+    hit_expression = corpus.get_expression(hit.expression_id)
+    if hit_expression is None:
+        return
+    for passage in corpus.get_counterparts(
+        hit.urn.logical_passage, hit.expression_id, hit_expression.work_id
+    ):
         expression = corpus.get_expression(passage.expression_id)
         if expression is None:
             continue
@@ -110,7 +113,10 @@ def _from_topics(
     neutral: list[EvidenceHit] = []
     for topic in topics:
         # target_ref 形如 expression_id:1.2.3
-        expr_id, logical = topic.target_ref.split(":", 1)
+        try:
+            expr_id, logical = parse_target_ref(topic.target_ref)
+        except InvalidUrnError:
+            continue
         expression = corpus.get_expression(expr_id)
         if expression is None:
             continue
@@ -171,7 +177,7 @@ def present(
                     expression,
                     candidate.logical_passage,
                     candidate.body,
-                    plan.raw_query,
+                    plan.fragment_query or plan.raw_query,
                     candidate.char_start,
                     corpus,
                     max_excerpt_chars,

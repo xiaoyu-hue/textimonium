@@ -33,6 +33,23 @@ jobs:
           pip install -r requirements.lock
       - name: 导入示例语料
         run: python scripts/ingest.py
+      - name: 单源文件行数上限 (NFR-08, <=300)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          roots = ("core", "adapters", "apps/api", "apps/web/src", "scripts", "tests")
+          exts = {".py", ".ts", ".tsx", ".css"}
+          violations = []
+          for root in roots:
+              for p in sorted(Path(root).rglob("*")):
+                  if p.is_file() and p.suffix in exts:
+                      lines = len(p.read_text(encoding="utf-8").splitlines())
+                      if lines > 300:
+                          violations.append(f"{p}: {lines}")
+          if violations:
+              raise SystemExit("超过 300 行：\n" + "\n".join(violations))
+          print("单源文件行数检查通过（<=300）")
+          PY
       - name: 运行测试
         run: python -m pytest -q
 

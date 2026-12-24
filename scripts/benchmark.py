@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from adapters.text.opencc_normalizer import OpenccNormalizer
 from adapters.sqlite.connection import connect
 from adapters.sqlite.corpus_repo import SqliteCorpusRepository
 from adapters.sqlite.retriever import SqliteRetriever
@@ -47,7 +48,7 @@ def main() -> None:
         degraded: list[float] = []
         for q in queries:
             t0 = time.perf_counter()
-            plan = plan_query(q, topics, retriever, corpus)
+            plan = plan_query(q, topics, retriever, corpus, normalizer=OpenccNormalizer())
             present(plan, corpus)
             ms = (time.perf_counter() - t0) * 1000
             durations.append(ms)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -52,6 +53,23 @@ class Stance(str, Enum):
     OPPOSE = "oppose"
     NEUTRAL = "neutral"
     UNSPECIFIED = "unspecified"
+
+
+@dataclass(frozen=True)
+class WorkUrn:
+    """作品级 CTS URN 前缀（命名空间、作者组、作品）。
+
+    与版本标识（expression_id）共同构成完整坐标，避免展示层写死单本书。
+    """
+
+    namespace: str = "textimonium"
+    textgroup: str = ""
+    work: str = ""
+
+    def __post_init__(self) -> None:
+        if not all(re.fullmatch(r"[A-Za-z0-9_-]+", part)
+                   for part in (self.namespace, self.textgroup, self.work)):
+            raise DomainInvariantError("作品 URN 字段只能包含字母、数字、下划线与连字符")
 
 
 @dataclass(frozen=True)

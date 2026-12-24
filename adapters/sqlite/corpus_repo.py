@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from core.domain.models import Expression, ExpressionType, LicenseStatus, Passage, Stance, TopicCoordinate
+from core.domain.models import Expression, ExpressionType, LicenseStatus, Passage, Stance, TopicCoordinate, WorkUrn
 
 
 class SqliteCorpusRepository:
@@ -22,6 +22,19 @@ class SqliteCorpusRepository:
             "SELECT canonical_title FROM works WHERE work_id = ?", (work_id,)
         ).fetchone()
         return row["canonical_title"] if row is not None else work_id
+
+    def get_work_urn(self, work_id: str) -> WorkUrn:
+        row = self.conn.execute(
+            "SELECT urn_namespace, urn_textgroup, urn_work FROM works WHERE work_id = ?",
+            (work_id,),
+        ).fetchone()
+        if row is None:
+            return WorkUrn("textimonium", work_id, work_id)
+        return WorkUrn(
+            row["urn_namespace"] or "textimonium",
+            row["urn_textgroup"] or work_id,
+            row["urn_work"] or work_id,
+        )
 
     def list_expressions(self) -> list[Expression]:
         rows = self.conn.execute("SELECT * FROM expressions ORDER BY expression_id").fetchall()
@@ -82,19 +95,40 @@ class SqliteCorpusRepository:
         ).fetchall()
         return [r["logical_passage"] for r in rows]
 
-    def get_counterparts(self, logical_passage: str, exclude_expression_id: str) -> list[Passage]:
+    def get_counterparts(
+        self,
+        logical_passage: str,
+        exclude_expression_id: str,
+        work_id: str | None = None,
+    ) -> list[Passage]:
+        """同逻辑坐标的对照段落；提供 work_id 时限定同一作品，防止跨书串扰。"""
         rows = self.conn.execute(
-            "SELECT * FROM passages WHERE logical_passage=? AND expression_id<>? ORDER BY expression_id",
-            (logical_passage, exclude_expression_id),
+            "SELECT p.* FROM passages p "
+            "JOIN expressions e ON e.expression_id = p.expression_id "
+            "WHERE p.logical_passage=? AND p.expression_id<>? "
+            "AND (? IS NULL OR e.work_id = ?) "
+            "ORDER BY p.expression_id",
+            (logical_passage, exclude_expression_id, work_id, work_id),
         ).fetchall()
         return [self._to_passage(r) for r in rows]
 
-    def upsert_work(self, work_id: str, title: str, author: str, lcc_class: str | None) -> None:
+    def upsert_work(
+        self,
+        work_id: str,
+        title: str,
+        author: str,
+        lcc_class: str | None,
+        urn: WorkUrn | None = None,
+    ) -> None:
+        prefix = urn or WorkUrn("textimonium", work_id, work_id)
         self.conn.execute(
-            "INSERT INTO works(work_id, canonical_title, author, lcc_class) VALUES (?,?,?,?) "
+            "INSERT INTO works(work_id, canonical_title, author, lcc_class, "
+            "urn_namespace, urn_textgroup, urn_work) VALUES (?,?,?,?,?,?,?) "
             "ON CONFLICT(work_id) DO UPDATE SET canonical_title=excluded.canonical_title, "
-            "author=excluded.author, lcc_class=excluded.lcc_class",
-            (work_id, title, author, lcc_class),
+            "author=excluded.author, lcc_class=excluded.lcc_class, "
+            "urn_namespace=excluded.urn_namespace, urn_textgroup=excluded.urn_textgroup, "
+            "urn_work=excluded.urn_work",
+            (work_id, title, author, lcc_class, prefix.namespace, prefix.textgroup, prefix.work),
         )
 
     def upsert_expression(self, expression: Expression) -> None:
