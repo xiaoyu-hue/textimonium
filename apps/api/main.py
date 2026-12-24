@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from apps.api.dependencies import initialize
-from apps.api.routes import admin, catalog, passage, query
+from apps.api.routes import admin, catalog, citation, passage, query
 from core.domain.errors import DomainError
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -25,6 +25,7 @@ def create_app(db_path: str | Path = DEFAULT_DB, public_demo: bool = False) -> F
     app.include_router(catalog.router)
     app.include_router(query.router)
     app.include_router(passage.router)
+    app.include_router(citation.router)
     if not public_demo:
         app.include_router(admin.router)
 

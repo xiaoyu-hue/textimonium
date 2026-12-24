@@ -36,3 +36,9 @@ export function postQuery(query: string): Promise<QueryResponse> {
 export function getContext(urn: string): Promise<ContextResponse> {
   return request<ContextResponse>(`/context/${encodeURIComponent(urn)}`);
 }
+
+export function getCitation(urn: string, style = 'plain'): Promise<{ style: string; text: string }> {
+  return request<{ style: string; text: string }>(
+    `/cite/${encodeURIComponent(urn)}?style=${encodeURIComponent(style)}`,
+  );
+}

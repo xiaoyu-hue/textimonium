@@ -69,3 +69,18 @@
 | AC-18 | 真实双作品共存共 1133 段、551 对齐坐标、12 条主题坐标，查询与对勘不串书 | `tests/integration/test_real_multibook.py` + HTTP 实测 | 通过 |
 | AC-19 | 简体「无为」「道可道」命中《道德經》繁体逐字原文并附 Legge 英译 | 集成测试 + HTTP 实测 | 通过 |
 | AC-20 | `scripts/ingest.py` 重复导入幂等，`--refresh-topics` 只刷新目标作品主题坐标 | 契约测试 + 导入实测 | 通过 |
+
+## 2026-12-24 补充验收（0.1.4 未发布）
+
+| 项目 | 内容 |
+|---|---|
+| 日期 | 2026-12-24 |
+| 环境 | Python 3.11.1、SQLite 3.45.1、Node 22.13.0 |
+| 测试命令 | `.venv/bin/python -m pytest -q` → 77 passed；`cd apps/web && npm run build` → 通过；CI 单文件行数上限检查 → 通过 |
+
+| 编号 | 新增检查项 | 方法 | 结果 |
+|---|---|---|---|
+| AC-21 | 四种引文格式均含完整 CTS URN，plain/markdown 逐字保留原文，译文标注译者 | `tests/unit/test_citation.py` | 通过 |
+| AC-22 | `/api/cite/{urn}` 导出可用，非法格式返回 `E-001`，越界偏移返回 `E-002` | `tests/contract/test_citation_api.py` | 通过 |
+| AC-23 | 带字符偏移 URN 在 `/api/passages/{urn}` 与 `/api/cite/{urn}` 中偏移不漂移 | 回归契约测试 | 通过 |
+| AC-24 | 网页证据卡片「复制引文」按钮构建通过，请求仅指向同源 `/api` | `npm run build` + 代码审查 | 通过 |

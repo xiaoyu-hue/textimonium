@@ -1,5 +1,7 @@
-import { BookOpen, Check } from 'lucide-react';
+import { useState } from 'react';
+import { BookOpen, Check, Copy } from 'lucide-react';
 import type { EvidenceHit } from '../../types/evidence';
+import { getCitation } from '../../api/client';
 import { EXPRESSION_LABELS, LICENSE_LABELS } from '../../constants/labels';
 import { QuoteText } from './QuoteText';
 import { Button } from '../ui/Button';
@@ -14,7 +16,15 @@ interface EvidenceCardProps {
 export function EvidenceCard({ hit, query, selected, onSelect }: EvidenceCardProps) {
   const isTranslation = hit.expression_type === 'translation';
   const label = EXPRESSION_LABELS[hit.expression_type] ?? hit.expression_type;
+  const [copied, setCopied] = useState(false);
   const highlight = query.length >= 3 && hit.quote.includes(query) ? query : undefined;
+
+  async function copyCitation() {
+    const { text } = await getCitation(hit.urn);
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
   return (
     <article
       className="rounded-[var(--radius-card)] border bg-[var(--surface-card)] p-4"
@@ -50,10 +60,16 @@ export function EvidenceCard({ hit, query, selected, onSelect }: EvidenceCardPro
         <span className="break-all" style={{ fontFamily: 'var(--font-code)', color: 'var(--muted-foreground)' }}>
           {hit.work_title} · {hit.urn} · 偏移 {hit.char_start}-{hit.char_end}
         </span>
-        <Button variant="secondary" onClick={() => onSelect(hit.urn)}>
-          <BookOpen size={14} aria-hidden="true" />
-          查看上下文
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={copyCitation} aria-label="复制可回查引文">
+            <Copy size={14} aria-hidden="true" />
+            {copied ? '已复制' : '复制引文'}
+          </Button>
+          <Button variant="secondary" onClick={() => onSelect(hit.urn)}>
+            <BookOpen size={14} aria-hidden="true" />
+            查看上下文
+          </Button>
+        </div>
       </div>
     </article>
   );

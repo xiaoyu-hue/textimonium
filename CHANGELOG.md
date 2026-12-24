@@ -27,6 +27,22 @@
 - 新增 `apps/web/public/THIRD-PARTY-LICENSES.txt`：随 `apps/web/dist/` 分发的前端产物第三方许可清单，构建时自动复制。
 - `README` 改为按内容类型的许可表，`CONTRIBUTING` 增加 inbound = outbound 授权说明，`pyproject.toml` 改用 SPDX 许可标识。
 
+## 0.1.4 (未发布，2026-12-24)
+
+P1 第一块：可复现引文导出，顺带修复字符偏移回读缺陷。
+
+新增：
+
+- `core/services/citation.py`：纯函数引文导出，支持 `plain`（逐字原文 + 坐标 + 底本）、`gbt7714`（GB/T 7714—2015 参考文献著录）、`bibtex`、`markdown` 四种格式；不改变、不摘要已通过逐字校验的引文。
+- `GET /api/cite/{urn}?style=...`：只读接口，公网演示模式同样可用。
+- 网页证据卡片新增「复制引文」按钮，同源请求，无外部网络调用；重构建 `apps/web/dist/`。
+- 测试：新增引文格式单测与接口契约测试，总数 63 增至 77。
+
+修复：
+
+- `hit_from_passage` 在返回带字符偏移的 URN 时，曾把偏移重置为段落起点（如 `@4-9` 变成 `@0-5`），导致 `/api/passages/{urn}` 与 `/api/cite/{urn}` 坐标漂移；现改为由 `verify()` 返回真实绝对偏移并统一构造 URN，同时为段落回读补上逐字校验闸门。
+- 新增回归测试 `test_char_offset_preserved_on_passage_and_cite`。
+
 ## 0.1.3 (未发布，2026-12-24)
 
 新增受支持的公网只读演示模式，默认本机不变量 INV-5 保持不变。
