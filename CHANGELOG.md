@@ -27,6 +27,17 @@
 - 新增 `apps/web/public/THIRD-PARTY-LICENSES.txt`：随 `apps/web/dist/` 分发的前端产物第三方许可清单，构建时自动复制。
 - `README` 改为按内容类型的许可表，`CONTRIBUTING` 增加 inbound = outbound 授权说明，`pyproject.toml` 改用 SPDX 许可标识。
 
+## 0.1.5 (未发布，2026-12-24)
+
+按 PRD 初衷校正后的第一步：本机 stdio 只读 MCP 证据服务，默认关闭、零端口、零外联、零新增运行时依赖。
+
+新增：
+
+- `apps/mcp/`：MCP stdio JSON-RPC 2.0 最小只读实现（仅标准库），提供 `catalog`、`query`、`verify_quote`、`resolve_urn`、`get_context`、`cite` 六个只读工具；全部复用内核逐字闸门与授权矩阵，可整目录删除（A-8）。
+- `scripts/mcp_server.py`：显式启动入口；`verify_quote` 支持全库或指定版本/坐标逐字核验，无命中拒答并记缺口（INV-3）。
+- `core/services/passage.py`：把段落回读与逐字校验提炼为纯内核服务，API 与 MCP 共享同一份实现，消除重复逻辑。
+- 测试：新增 stdio 协议契约、只读工具、零 HTTP 栈加载与官方 MCP SDK 子进程互操作测试，总数 77 增至 81（互操作测试在 SDK 未安装时自动跳过）。
+
 ## 0.1.4 (未发布，2026-12-24)
 
 P1 第一块：可复现引文导出，顺带修复字符偏移回读缺陷。

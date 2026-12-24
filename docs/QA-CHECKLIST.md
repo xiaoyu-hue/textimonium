@@ -76,7 +76,7 @@
 |---|---|
 | 日期 | 2026-12-24 |
 | 环境 | Python 3.11.1、SQLite 3.45.1、Node 22.13.0 |
-| 测试命令 | `.venv/bin/python -m pytest -q` → 77 passed；`cd apps/web && npm run build` → 通过；CI 单文件行数上限检查 → 通过 |
+| 测试命令 | `.venv/bin/python -m pytest -q` → 81 passed；`cd apps/web && npm run build` → 通过；CI 单文件行数上限检查 → 通过 |
 
 | 编号 | 新增检查项 | 方法 | 结果 |
 |---|---|---|---|
@@ -84,3 +84,6 @@
 | AC-22 | `/api/cite/{urn}` 导出可用，非法格式返回 `E-001`，越界偏移返回 `E-002` | `tests/contract/test_citation_api.py` | 通过 |
 | AC-23 | 带字符偏移 URN 在 `/api/passages/{urn}` 与 `/api/cite/{urn}` 中偏移不漂移 | 回归契约测试 | 通过 |
 | AC-24 | 网页证据卡片「复制引文」按钮构建通过，请求仅指向同源 `/api` | `npm run build` + 代码审查 | 通过 |
+| AC-25 | MCP stdio 握手、只读工具清单、通知不回响应、未知方法返回 `-32601` | `tests/contract/test_mcp_stdio.py` | 通过 |
+| AC-26 | `verify_quote` 逐字命中返回精确偏移与 URN；错误引文拒答并记缺口 | `tests/contract/test_mcp_stdio.py` | 通过 |
+| AC-27 | MCP 运行时不加载 FastAPI/uvicorn，并可通过官方 MCP SDK 子进程互操作 | `tests/contract/test_mcp_stdio.py` | 通过 |

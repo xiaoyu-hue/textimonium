@@ -4,7 +4,7 @@
 
 | 内容 | 适用范围 | 许可 |
 | --- | --- | --- |
-| 软件源代码 | `core/`、`adapters/`、`apps/api/`、`apps/web/src/`、`scripts/`、`tests/` | MIT，见 [`LICENSE`](LICENSE) |
+| 软件源代码 | `core/`、`adapters/`、`apps/api/`、`apps/mcp/`、`apps/web/src/`、`scripts/`、`tests/` | MIT，见 [`LICENSE`](LICENSE) |
 | 文档与说明文字 | `docs/`、根目录 Markdown、`corpora/NOTICE.md` | CC BY 4.0，见 [`LICENSE-DOCS.md`](LICENSE-DOCS.md) |
 | 第三方组件与第三方语料 | 依赖包、`corpora/` 下的原典文本 | **保留各自原有许可与版权**，见下文 |
 
@@ -18,6 +18,10 @@
 其中 `certifi`（MPL-2.0）、`opencc-python-reimplemented`（Apache-2.0）、`opentelemetry-api`（Apache-2.0）、
 `packaging`（Apache-2.0 或 BSD-2-Clause，双许可）、`typing_extensions`（PSF-2.0）的许可与 MIT 不同，
 分发时须随附其许可文本与版权声明。
+
+`apps/mcp/` 的 stdio 运行时仅使用 Python 标准库与上述已有依赖，不引入新的第三方包。
+官方 MCP SDK（`mcp` 2.4.1，MIT）仅作为可选互操作测试端在开发机安装，不进入运行时依赖与分发包，
+其传递依赖许可由上游各自声明。
 
 | 组件 | 版本 | 许可（SPDX 或上游声明） | 许可与来源 |
 | --- | --- | --- | --- |

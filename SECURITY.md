@@ -58,3 +58,12 @@
 - 拒答不写入缺口表，响应中 `gap_recorded=false`，不留存访问者查询内容。
 - 开放接口仅为 `/api/health`、`/api/catalog`、`/api/query`、`/api/passages/{urn}`、`/api/context/{urn}`、`/api/cite/{urn}` 与同源静态页面。
 - 若部署平台提供访问控制（如分享码），应一并启用；演示链接不具备身份认证，不用于承载敏感数据。
+
+## 本机 stdio MCP 服务
+
+`scripts/mcp_server.py` 默认关闭，由使用者显式配置到 MCP 客户端后以子进程 stdio 方式运行，符合 INV-5：
+
+- 不监听端口、不发起外部网络请求、不加载 FastAPI/uvicorn，运行时零新增第三方依赖；stdout 仅输出 JSON-RPC 帧，诊断信息写 stderr。
+- 六个工具均声明 `readOnlyHint: true`；仅 `query` 与 `verify_quote` 的拒答写本机缺口表（INV-3），不修改语料与授权台账。
+- 每条展示引文均经 `core/services/verbatim.py` 逐字校验与 `core/services/authorization.py` 授权门控，与本机网页界面完全一致。
+- 不实现 HTTP 传输、远程鉴权、采样或资源写入能力；`apps/mcp/` 可整目录删除。
