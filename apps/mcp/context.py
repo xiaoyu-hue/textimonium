@@ -12,6 +12,7 @@ from adapters.sqlite.corpus_repo import SqliteCorpusRepository
 from adapters.sqlite.retriever import SqliteRetriever
 from adapters.text.opencc_normalizer import OpenccNormalizer
 from adapters.topics.file_index import SqliteTopicIndex
+from adapters.vocabularies.file_vocabulary import FileVocabulary
 from core.domain.models import EvidenceHit, QueryResult, RefusalResult
 from core.ports.corpus import CorpusRepository
 
@@ -24,6 +25,11 @@ class EvidenceContext:
     retriever: SqliteRetriever
     topics: SqliteTopicIndex
     normalizer: OpenccNormalizer
+    vocabulary: FileVocabulary
+
+
+VOCABULARY_PATH = Path(__file__).resolve().parents[2] / "corpora" / "vocabularies" / "core.json"
+_SHARED_VOCABULARY = FileVocabulary(VOCABULARY_PATH)
 
 
 def open_context(db_path: str | Path) -> EvidenceContext:
@@ -36,6 +42,7 @@ def open_context(db_path: str | Path) -> EvidenceContext:
         retriever=SqliteRetriever(conn),
         topics=SqliteTopicIndex(conn),
         normalizer=OpenccNormalizer(),
+        vocabulary=_SHARED_VOCABULARY,
     )
 
 

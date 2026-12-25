@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import Request
 
 from adapters.sqlite.connection import connect, init_db
+from adapters.vocabularies.file_vocabulary import FileVocabulary
 from adapters.text.opencc_normalizer import OpenccNormalizer
 from adapters.sqlite.corpus_repo import SqliteCorpusRepository
 from adapters.sqlite.retriever import SqliteRetriever
@@ -16,7 +17,12 @@ from core.ports.corpus import CorpusRepository
 from core.ports.normalizer import QueryNormalizer
 from core.ports.retriever import Retriever
 from core.ports.topics import TopicIndex
+from core.ports.vocabulary import Vocabulary
 from dataclasses import dataclass
+
+ROOT = Path(__file__).resolve().parents[2]
+VOCABULARY_PATH = ROOT / "corpora" / "vocabularies" / "core.json"
+_SHARED_VOCABULARY = FileVocabulary(VOCABULARY_PATH)
 
 
 @dataclass
@@ -27,6 +33,7 @@ class Container:
     retriever: Retriever
     topics: TopicIndex
     normalizer: QueryNormalizer
+    vocabulary: Vocabulary
     public_demo: bool = False
 
 
@@ -48,6 +55,7 @@ def get_container(request: Request) -> Iterator[Container]:
             retriever=SqliteRetriever(conn),
             topics=SqliteTopicIndex(conn),
             normalizer=OpenccNormalizer(),
+            vocabulary=_SHARED_VOCABULARY,
             public_demo=bool(getattr(request.app.state, "public_demo", False)),
         )
     finally:

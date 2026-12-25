@@ -106,3 +106,15 @@
 | AC-34 | GO-16 兼容下限：内核 Python 3.10 语法、Node 20.19 构建通过 | AST `feature_version=(3,10)` + Node 20.19.0 `npm ci && npm run build` | 通过 |
 
 发版时发现并修复的三处真实缺陷：CI 行数检查漏 `apps/mcp`；桌面对勘双栏固定高度裁切长译本（改为自适应 CSS Grid 并移除 `react-resizable-panels`）；API 与 MCP 的对勘段落构造绕过逐字校验闸门（收拢到 `core/services/passage.py` 的 `counterpart_hits`）。
+
+## 2026-12-26 补充验收（0.2.0 未发布）
+
+| 项目 | 内容 |
+|---|---|
+| 测试命令 | `.venv/bin/python -m pytest -q` → 110 passed；CI 单文件行数上限检查 → 通过 |
+
+| 编号 | 新增检查项 | 方法 | 结果 |
+|---|---|---|---|
+| AC-35 | 受控词表精确匹配与问法后缀剥离，draft 条目不参与，篡改句不扩展 | `tests/unit/test_vocabulary.py` | 通过 |
+| AC-36 | 「仁爱是什么」「无为而治的意思」「学习的方法」命中已审核主题坐标且逐字通过 | `tests/contract/test_vocabulary_api.py` | 通过 |
+| AC-37 | 词表启用后 AC-03 短词降级、AC-07 篡改拦截与库外拒答语义不变；MCP 共用同一词表 | `tests/contract/test_vocabulary_api.py` | 通过 |

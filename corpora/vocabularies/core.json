@@ -1,0 +1,76 @@
+{
+  "version": "1",
+  "review_policy": "人工审核，仅 approved 条目参与检索候选扩展；候选仍须过逐字校验闸门与逐本授权门控",
+  "entries": [
+    {
+      "entry_id": "ren",
+      "canonical": "仁",
+      "aliases": ["仁", "仁愛", "仁德", "仁者", "仁之本", "克己復禮", "己欲立而立人"],
+      "broader": ["德"],
+      "work_ids": ["confucian_analects"],
+      "review_status": "approved",
+      "rationale": "《論語》已审核主题坐标 1.2、12.1、6.28 的常见问法变体；不新增坐标",
+      "source": "人工依据 corpora/topic_maps/analects.json 与《論語》原文字面修订"
+    },
+    {
+      "entry_id": "xue",
+      "canonical": "學",
+      "aliases": ["學", "学习", "為學", "時習", "學而時習之", "溫故知新"],
+      "broader": ["修身"],
+      "work_ids": ["confucian_analects"],
+      "review_status": "approved",
+      "rationale": "《論語》1.1 等学习主题的常见问法；简体与繁体并列以避免字形漏召回",
+      "source": "人工依据 corpora/topic_maps/analects.json 修订"
+    },
+    {
+      "entry_id": "li",
+      "canonical": "禮",
+      "aliases": ["禮", "礼", "禮樂", "克己復禮"],
+      "broader": ["仁"],
+      "work_ids": ["confucian_analects"],
+      "review_status": "approved",
+      "rationale": "《論語》12.1 克己复礼相关字面；含繁简两种写法",
+      "source": "人工依据《論語》原文字面修订"
+    },
+    {
+      "entry_id": "renxing",
+      "canonical": "性",
+      "aliases": ["性", "人性", "性相近", "性善", "習相遠"],
+      "broader": [],
+      "work_ids": ["confucian_analects"],
+      "review_status": "approved",
+      "rationale": "《論語》17.2 与 17.3 观点对照的常见问法；不裁判分歧",
+      "source": "人工依据 corpora/topic_maps/analects.json 修订"
+    },
+    {
+      "entry_id": "dao",
+      "canonical": "道",
+      "aliases": ["道", "大道", "天道", "道可道", "非常道"],
+      "broader": [],
+      "work_ids": ["dao_de_jing"],
+      "review_status": "approved",
+      "rationale": "《道德經》第 1 章等已审核主题坐标的常见问法；不新增坐标",
+      "source": "人工依据 corpora/topic_maps/tao.json 与《道德經》原文字面修订"
+    },
+    {
+      "entry_id": "wuwei",
+      "canonical": "無為",
+      "aliases": ["無為", "无为", "無為而治", "不妄為"],
+      "broader": ["道"],
+      "work_ids": ["dao_de_jing"],
+      "review_status": "approved",
+      "rationale": "《道德經》无为主题的繁简并列问法；含简体查询覆盖",
+      "source": "人工依据 corpora/topic_maps/tao.json 修订"
+    },
+    {
+      "entry_id": "shangshan",
+      "canonical": "上善若水",
+      "aliases": ["上善若水", "上善", "若水", "水善利萬物"],
+      "broader": ["無為"],
+      "work_ids": ["dao_de_jing"],
+      "review_status": "approved",
+      "rationale": "《道德經》第 8 章已审核坐标的常见问法；不新增坐标",
+      "source": "人工依据 corpora/topic_maps/tao.json 修订"
+    }
+  ]
+}

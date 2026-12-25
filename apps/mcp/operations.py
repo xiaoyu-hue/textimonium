@@ -44,6 +44,7 @@ def query(ctx: EvidenceContext, args: dict[str, Any]) -> dict[str, Any]:
     plan = plan_query(
         args["question"], ctx.topics, ctx.retriever, ctx.corpus,
         limit_per_route=args.get("limit_per_route", 10), normalizer=ctx.normalizer,
+        vocabulary=ctx.vocabulary,
     )
     return serialize_result(present(plan, ctx.corpus, record_gaps=True))
 
