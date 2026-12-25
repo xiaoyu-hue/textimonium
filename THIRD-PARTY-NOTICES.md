@@ -68,7 +68,6 @@
 | `lucide-react` | 1.95.0 | ISC | [npm](https://www.npmjs.com/package/lucide-react/v/1.95.0) |
 | `react` | 19.3.1 | MIT | [npm](https://www.npmjs.com/package/react/v/19.3.1) |
 | `react-dom` | 19.3.1 | MIT | [npm](https://www.npmjs.com/package/react-dom/v/19.3.1) |
-| `react-resizable-panels` | 4.27.7 | MIT | [npm](https://www.npmjs.com/package/react-resizable-panels/v/4.27.7) |
 | `zustand` | 5.1.1 | MIT | [npm](https://www.npmjs.com/package/zustand/v/5.1.1) |
 | `@tailwindcss/vite` | 4.3.5 | MIT | [npm](https://www.npmjs.com/package/@tailwindcss/vite/v/4.3.5) |
 | `@types/react` | 19.2.14 | MIT | [npm](https://www.npmjs.com/package/@types/react/v/19.2.14) |

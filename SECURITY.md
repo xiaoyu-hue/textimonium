@@ -54,7 +54,7 @@
 当确需公网预览时，**只能**通过 `scripts/serve_public.py` 启动，并遵守以下边界：
 
 - 仅收录已核验的公版语料；不上传任何用户私有文本。
-- 不注册 `/api/gaps` 与 `/api/admin/ingest`（访问返回 404），避免维护操作外泄与查询交叉可见。
+- 不注册 `/api/gaps`、`/api/gaps/summary`、`/api/gaps/export.csv` 与 `/api/admin/ingest`（访问返回 404），避免维护操作外泄与查询交叉可见。
 - 拒答不写入缺口表，响应中 `gap_recorded=false`，不留存访问者查询内容。
 - 开放接口仅为 `/api/health`、`/api/catalog`、`/api/query`、`/api/passages/{urn}`、`/api/context/{urn}`、`/api/cite/{urn}` 与同源静态页面。
 - 若部署平台提供访问控制（如分享码），应一并启用；演示链接不具备身份认证，不用于承载敏感数据。

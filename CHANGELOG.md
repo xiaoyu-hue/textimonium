@@ -1,5 +1,15 @@
 # 变更记录
 
+## 0.1.0 (2026-12-25)
+
+按 PRD 与实施计划完成 GO-01 至 GO-16 全部发布门槛，正式发布 v0.1.0。
+
+- **FR-013 缺口回看**：新增 `core/services/gaps.py`、本机接口 `/api/gaps/summary` 与 `/api/gaps/export.csv`、维护命令行 `scripts/gaps.py`；支持规范化查询聚合、按次数或最近时间排序、标引待办、导入审计与 CSV 导出，公网演示模式不可见。
+- **FR-012 单文档导入**：新增 `adapters/parsers/tei.py` 与 `scripts/ingest_document.py`，支持 TEI P5 XML、ZIM 条目与纯文本，清洗动作写入 `ingest_audits`，缺授权整批拒绝并回滚。
+- **修复三处缺陷**：CI 行数检查补齐 `apps/mcp`；桌面对勘双栏改为自适应 CSS Grid，消除长译本裁切并移除 `react-resizable-panels`（前端直接依赖 7→6）；API 与 MCP 的对勘段落构造收拢到 `core/services/passage.py` 的 `counterpart_hits`，消除两条绕过逐字校验的路径。
+- **发布验证**：新增对比度自动化检查（WCAG 2.1 AA）、逐字校验静态调用图检查；103/103 测试通过；Chromium 实测 1280px 与 375px 四态无溢出、键盘可达、外联 0；Python 3.11.1、内核 3.10 语法与 Node 20.19.0 / 22.22.3 构建通过；双作品 1133 段基准 P95 4.21 ms。
+- **文档回填**：PRD、架构、实施计划、版本矩阵、QA 清单、基准记录与 README 中的「待实测 / 待审批 / 待验」全部替换为实测结论。
+
 ## 未发布
 
 修复：

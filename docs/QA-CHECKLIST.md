@@ -20,7 +20,7 @@
 | AC-07 | 近似句「學而時習知」被校验闸门拦截 | 契约测试 | 通过 |
 | AC-08 | 含 `<script>` 文本按 React 文本节点字面渲染 | 代码审查 + 单测 `test_special_characters_literal` | 通过 |
 | AC-09 | 同一语料包重复导入段落数与索引数一致 | 集成测试 + 契约测试 | 通过 |
-| AC-10 | 1280px 与 375px 响应式布局 | 前端构建 + `CollationPanel` 窄屏堆叠逻辑 | 待浏览器人工核验 |
+| AC-10 | 1280px 与 375px 响应式布局 | 2026-12-25 Chromium 实测四态无横向溢出、键盘可达、焦点可见；截图人工核验 | 通过 |
 | AC-11 | 服务仅监听 127.0.0.1，前端无外部请求 | 启动参数 + 前端相对路径代码审查 | 通过 |
 | AC-12 | 类型检查与生产构建通过 | `npm run build` | 通过 |
 
@@ -29,9 +29,9 @@
 | 编号 | 检查项 | 结果 |
 |---|---|---|
 | GO-01 至 GO-09 | 对应 AC-01 至 AC-09 | 通过 |
-| GO-10 | 响应式（AC-10） | 待浏览器人工核验 |
+| GO-10 | 响应式（AC-10） | 通过（2026-12-25 Chromium 实测） |
 | GO-11 至 GO-15 | 隐私、构建、授权清单、文档同步、性能实测 | 通过 |
-| GO-16 | 主基线版本与锁文件一致；Python 3.11 与 Node 20.19 下限单测与构建通过 | 主基线一致，Python 3.11 与 Node 22.22.3 通过；Python 3.15 与 Node 20.19 下限矩阵待 CI 执行 |
+| GO-16 | 主基线版本与锁文件一致；Python 3.11 与 Node 20.19 下限单测与构建通过 | 通过（Python 3.11.1 / 内核 3.10 语法 / Node 20.19.0 与 22.22.3 实测） |
 
 ## 设计与口径记录
 
@@ -87,3 +87,22 @@
 | AC-25 | MCP stdio 握手、只读工具清单、通知不回响应、未知方法返回 `-32601` | `tests/contract/test_mcp_stdio.py` | 通过 |
 | AC-26 | `verify_quote` 逐字命中返回精确偏移与 URN；错误引文拒答并记缺口 | `tests/contract/test_mcp_stdio.py` | 通过 |
 | AC-27 | MCP 运行时不加载 FastAPI/uvicorn，并可通过官方 MCP SDK 子进程互操作 | `tests/contract/test_mcp_stdio.py` | 通过 |
+
+## 2026-12-25 v0.1.0 发版验收（GO-01 至 GO-16 全通过）
+
+| 项目 | 内容 |
+|---|---|
+| 环境 | Python 3.11.1、SQLite 3.45.1、Node 20.19.0 与 22.22.3、Chromium（Playwright） |
+| 测试命令 | `.venv/bin/python -m pytest -q` → 103 passed；`npm ci && npm run build`（Node 20.19 与 22）→ 通过；CI 单文件行数上限检查（含 `apps/mcp`）→ 通过 |
+
+| 编号 | 检查项 | 方法 | 结果 |
+|---|---|---|---|
+| AC-28 | FR-013 缺口按规范化查询聚合、按次数排序、标引待办与导入审计 | `tests/unit/test_gaps.py` + `tests/contract/test_gaps_admin.py` | 通过 |
+| AC-29 | FR-013 CSV 导出与本机维护命令行，公网演示模式不可见 | `/api/gaps/export.csv` + `scripts/gaps.py` 契约测试 | 通过 |
+| AC-30 | FR-012 TEI P5 与 ZIM 条目导入、幂等、清洗留痕与授权门控 | `tests/unit/test_tei_parser.py` + `tests/integration/test_ingest_document.py` | 通过 |
+| AC-31 | NFR-11 正文与标签配色对比度达到 WCAG 2.1 AA（>=4.5:1） | `tests/unit/test_accessibility.py` + 截图人工核验 | 通过 |
+| AC-32 | NFR-13 全部 `EvidenceHit` 构造路径过逐字校验闸门（静态调用图） | `tests/unit/test_verbatim_paths.py` | 通过 |
+| AC-33 | AC-10 1280px / 375px 四态无横向溢出、键盘可达、焦点可见、外联 0 | Chromium 实测与截图人工核验 | 通过 |
+| AC-34 | GO-16 兼容下限：内核 Python 3.10 语法、Node 20.19 构建通过 | AST `feature_version=(3,10)` + Node 20.19.0 `npm ci && npm run build` | 通过 |
+
+发版时发现并修复的三处真实缺陷：CI 行数检查漏 `apps/mcp`；桌面对勘双栏固定高度裁切长译本（改为自适应 CSS Grid 并移除 `react-resizable-panels`）；API 与 MCP 的对勘段落构造绕过逐字校验闸门（收拢到 `core/services/passage.py` 的 `counterpart_hits`）。

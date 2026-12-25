@@ -57,3 +57,50 @@ def hit_from_passage(corpus: CorpusRepository, raw_urn: str) -> EvidenceHit:
         license_evidence=expression.license_evidence,
         verification=Verification.VERBATIM_OK,
     )
+
+
+def counterpart_hits(corpus: CorpusRepository, hit: EvidenceHit) -> list[EvidenceHit]:
+    """按同一作品与逻辑坐标回读对勘版本，逐条过逐字校验闸门。"""
+    expression = corpus.get_expression(hit.expression_id)
+    if expression is None:
+        return []
+    result: list[EvidenceHit] = []
+    for passage in corpus.get_counterparts(
+        hit.urn.logical_passage, hit.expression_id, expression.work_id
+    ):
+        cp_expr = corpus.get_expression(passage.expression_id)
+        if cp_expr is None:
+            continue
+        policy = resolve_display(cp_expr)
+        if not policy.full and policy.excerpt_chars == 0:
+            continue
+        quote = passage.body if policy.full else passage.body[: policy.excerpt_chars]
+        verdict = verify(passage.body, quote, passage.char_start)
+        if verdict.status is not Verification.VERBATIM_OK:
+            raise DomainInvariantError("对勘段落未通过逐字校验")
+        work_urn = corpus.get_work_urn(cp_expr.work_id)
+        result.append(
+            EvidenceHit(
+                urn=build_urn(
+                    work_urn.namespace,
+                    work_urn.textgroup,
+                    work_urn.work,
+                    cp_expr.expression_id,
+                    passage.logical_passage,
+                    verdict.abs_start,
+                    verdict.abs_end,
+                ),
+                expression_id=cp_expr.expression_id,
+                expression_type=cp_expr.expression_type,
+                language=cp_expr.language,
+                license_status=cp_expr.license_status,
+                quote=quote,
+                char_start=verdict.abs_start,
+                char_end=verdict.abs_end,
+                work_title=corpus.get_work_title(cp_expr.work_id),
+                translator=cp_expr.translator,
+                license_evidence=cp_expr.license_evidence,
+                verification=Verification.VERBATIM_OK,
+            )
+        )
+    return result

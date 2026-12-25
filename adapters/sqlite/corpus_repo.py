@@ -206,6 +206,27 @@ class SqliteCorpusRepository:
         ).fetchall()
         return [dict(r) for r in rows]
 
+    def list_all_gaps(self, limit: int = 10000) -> list[dict[str, object]]:
+        """供维护者聚合与导出，带硬上限防止全表无限读取。"""
+        rows = self.conn.execute(
+            "SELECT gap_id, raw_query, route, reason, created_at FROM gap_records "
+            "ORDER BY gap_id ASC LIMIT ?",
+            (min(max(limit, 1), 100000),),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def list_ingest_audits(self, limit: int = 200) -> list[dict[str, object]]:
+        rows = self.conn.execute(
+            "SELECT audit_id, batch_id, step, input_hash, action, detail, created_at "
+            "FROM ingest_audits ORDER BY audit_id DESC LIMIT ?",
+            (min(max(limit, 1), 1000),),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def list_topic_aliases(self) -> list[str]:
+        rows = self.conn.execute("SELECT alias_text FROM topic_aliases ORDER BY alias_text").fetchall()
+        return [str(r["alias_text"]) for r in rows]
+
     def get_schema_version(self) -> int:
         row = self.conn.execute("SELECT MAX(version) AS v FROM schema_meta").fetchone()
         return int(row["v"]) if row and row["v"] is not None else 0

@@ -11,7 +11,7 @@ from core.domain.models import EvidenceHit, Verification
 from core.domain.urn import build_urn, parse_urn
 from core.services.authorization import resolve_display
 from core.services.citation import CitationContext, CitationStyle, format_citation
-from core.services.passage import hit_from_passage
+from core.services.passage import counterpart_hits, hit_from_passage
 from core.services.presenter import present
 from core.services.query_router import plan_query
 from core.services.verbatim import verify
@@ -116,41 +116,9 @@ def verify_quote(ctx: EvidenceContext, args: dict[str, Any]) -> dict[str, Any]:
 def resolve_urn(ctx: EvidenceContext, args: dict[str, Any]) -> dict[str, Any]:
     hit = hit_from_passage(ctx.corpus, args["urn"])
     data = serialize_hit(hit)
-    work_id = ctx.corpus.get_expression(hit.expression_id).work_id
-    counterparts: list[dict[str, Any]] = []
-    for p in ctx.corpus.get_counterparts(hit.urn.logical_passage, hit.expression_id, work_id):
-        cp_expr = ctx.corpus.get_expression(p.expression_id)
-        if cp_expr is None:
-            continue
-        policy = resolve_display(cp_expr)
-        if not policy.full and policy.excerpt_chars == 0:
-            continue
-        quote = p.body if policy.full else p.body[: policy.excerpt_chars]
-        work_urn = ctx.corpus.get_work_urn(cp_expr.work_id)
-        counterparts.append(
-            serialize_hit(
-                EvidenceHit(
-                    urn=build_urn(
-                        work_urn.namespace, work_urn.textgroup, work_urn.work,
-                        p.expression_id, p.logical_passage,
-                        p.char_start, p.char_start + len(quote),
-                    ),
-                    expression_id=cp_expr.expression_id,
-                    expression_type=cp_expr.expression_type,
-                    language=cp_expr.language,
-                    license_status=cp_expr.license_status,
-                    quote=quote,
-                    char_start=p.char_start,
-                    char_end=p.char_start + len(quote),
-                    work_title=ctx.corpus.get_work_title(cp_expr.work_id),
-                    translator=cp_expr.translator,
-                    license_evidence=cp_expr.license_evidence,
-                    verification=Verification.VERBATIM_OK,
-                ),
-                True,
-            )
-        )
-    data["counterparts"] = counterparts
+    data["counterparts"] = [
+        serialize_hit(cp, True) for cp in counterpart_hits(ctx.corpus, hit)
+    ]
     return data
 
 

@@ -37,7 +37,7 @@ export function App() {
           <BookMarked size={20} aria-hidden="true" />
           <h1 className="text-lg font-semibold">文证 · Textimonium</h1>
           <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-            全学科原典证据引擎 · 不总结，只让原文作证
+            公版原典本机证据引擎 · 不总结，只让原文作证
           </span>
         </div>
         <span

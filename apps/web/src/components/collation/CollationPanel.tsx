@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-import { Group, Panel, Separator } from 'react-resizable-panels';
 import type { EvidenceHit } from '../../types/evidence';
 import { EXPRESSION_LABELS, LICENSE_LABELS } from '../../constants/labels';
 import { QuoteText } from '../evidence/QuoteText';
@@ -37,47 +35,24 @@ function Pane({ hit, title }: PaneProps) {
   );
 }
 
+/** 桌面双栏并排，窄于 768px 上下堆叠；高度随内容自适应，不裁切长译本。 */
 export function CollationPanel({ primary }: { primary: EvidenceHit }) {
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    const sync = () => setNarrow(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
   const counterpart = primary.counterparts[0];
   const titlePrimary = EXPRESSION_LABELS[primary.expression_type] ?? primary.expression_type;
   const titleCounterpart = counterpart
     ? EXPRESSION_LABELS[counterpart.expression_type] ?? counterpart.expression_type
     : '';
 
-  if (!counterpart || narrow) {
-    return (
-      <div className="space-y-3">
-        <Pane hit={primary} title={titlePrimary} />
-        {counterpart && <Pane hit={counterpart} title={titleCounterpart} />}
-        {!counterpart && (
-          <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-            此版本在该坐标无对应段落，不跨坐标借用。
-          </p>
-        )}
-      </div>
-    );
-  }
-
   return (
-    <div className="h-64">
-      <Group orientation="horizontal" defaultLayout={{ primary: 50, counterpart: 50 }}>
-        <Panel id="primary" minSize="25%">
-          <Pane hit={primary} title={titlePrimary} />
-        </Panel>
-        <Separator id="sep" className="w-2 bg-transparent" aria-label="调整对勘栏宽度" />
-        <Panel id="counterpart" minSize="25%">
-          <Pane hit={counterpart} title={titleCounterpart} />
-        </Panel>
-      </Group>
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <Pane hit={primary} title={titlePrimary} />
+      {counterpart ? (
+        <Pane hit={counterpart} title={titleCounterpart} />
+      ) : (
+        <p className="rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--surface-card)] p-4 text-xs" style={{ color: 'var(--muted-foreground)' }}>
+          此版本在该坐标无对应段落，不跨坐标借用。
+        </p>
+      )}
     </div>
   );
 }

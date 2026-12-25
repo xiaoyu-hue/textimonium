@@ -137,10 +137,12 @@ curl http://127.0.0.1:8765/api/health
 | `GET` | `/api/passages/{urn}` | 按坐标取单段，附同坐标下的全部对照版本 | CTS URN |
 | `GET` | `/api/context/{urn}` | 取该坐标的前后段落序列，供展开阅读 | CTS URN |
 | `GET` | `/api/cite/{urn}` | 导出可回查引文（`plain` / `gbt7714` / `bibtex` / `markdown`） | CTS URN、`style`（默认 `plain`） |
-| `GET` | `/api/gaps` | 查缺口记录（拒答时自动写入） | `limit`（默认 100，上限 500） |
+| `GET` | `/api/gaps` | 查原始缺口记录（拒答时自动写入） | `limit`（默认 100，上限 500） |
+| `GET` | `/api/gaps/summary` | 维护者本机：高频缺口聚合、标引待办与导入审计 | `min_count`、`limit`、`sort`（`count` / `recent`） |
+| `GET` | `/api/gaps/export.csv` | 维护者本机：导出聚合缺口 CSV | `min_count`、`limit`、`sort` |
 | `POST` | `/api/admin/ingest` | 本机维护：重跑导入，与命令行等价且幂等 | — |
 
-`/api/admin/ingest` 是无鉴权的本机维护接口，因为它只能被 `127.0.0.1` 访问。**不要把本服务直接反向代理到公网**；需要公网预览时，使用 `scripts/serve_public.py` 启动只读演示模式（自动关闭维护与缺口接口）。
+`/api/admin/ingest`、`/api/gaps`、`/api/gaps/summary`、`/api/gaps/export.csv` 是无鉴权的本机维护接口，因为它们只能被 `127.0.0.1` 访问。**不要把本服务直接反向代理到公网**；需要公网预览时，使用 `scripts/serve_public.py` 启动只读演示模式（自动关闭维护与缺口接口）。
 
 ### 本机 MCP 证据服务
 
@@ -167,6 +169,24 @@ curl http://127.0.0.1:8765/api/health
 | `cite` | 导出四种格式可复现引文 | 是 |
 
 `apps/mcp/` 是独立目录，整套删除不影响本机 API、网页界面与内核；反向依赖方向为 `apps/mcp/ → core/ + adapters/`，内核仍零第三方依赖。互操作测试使用官方 MCP SDK 作为**可选测试端**（不进入运行时依赖与分发包），未安装时自动跳过。
+
+### 维护者：缺口回看与单文档导入
+
+缺口回看（FR-013）仅本机维护者可见，按规范化查询（NFKC、空白折叠、繁体字形统一）聚合，可按次数或最近时间排序，输出标引待办与导入审计，并导出 CSV：
+
+```bash
+.venv/bin/python scripts/gaps.py                     # 高频缺口清单与导入审计
+.venv/bin/python scripts/gaps.py --sort recent       # 按最近出现时间排序
+.venv/bin/python scripts/gaps.py --todo              # 未被主题别名覆盖的标引待办
+.venv/bin/python scripts/gaps.py --csv --output gaps.csv  # 导出 CSV
+```
+
+单文档导入（FR-012）支持 TEI P5 XML、ZIM 条目纯文本与普通纯文本，必须先于 `corpora/LICENSES.csv` 登记授权凭证，缺记录整批拒绝并回滚；清洗动作写入 `ingest_audits` 审计表：
+
+```bash
+.venv/bin/python scripts/ingest_document.py --tei 书.xml --expression-id 版本标识
+.venv/bin/python scripts/ingest_document.py --zim-entry 条目.txt --expression-id 版本标识
+```
 
 ### 坐标（CTS URN）
 
@@ -344,7 +364,7 @@ tests/             # 单元、集成、契约测试
 | 前端 | Tailwind CSS | 4.3.5 | 样式与设计令牌 |
 | 前端 | TanStack Query | 5.108.9 | 请求缓存与状态 |
 | 前端 | Zustand | 5.1.1 | 轻量 UI 状态 |
-| 前端 | Radix Slot / react-resizable-panels / Lucide | 1.5.4 / 4.27.7 / 1.95.0 | 组件原语、对勘分栏、图标 |
+| 前端 | Radix Slot / Lucide | 1.5.4 / 1.95.0 | 组件原语、图标（对勘分栏使用 CSS Grid） |
 | 测试 | pytest + httpx | 9.2.0 / 0.29.0 | 单元、集成、契约测试 |
 
 完整锁定的传递依赖见 `requirements.lock` 与 `apps/web/package-lock.json`，逐项许可见 `THIRD-PARTY-NOTICES.md`。
@@ -409,10 +429,10 @@ cd apps/web && npm run build      # tsc --noEmit && vite build
 
 | 套件 | 用例数 | 覆盖内容 |
 | --- | --- | --- |
-| `tests/unit` | 43 | 坐标解析与生成、主题坐标引用校验、逐字校验、授权矩阵、URN 边界、繁简候选、《道德經》双版解析、引文格式 |
-| `tests/integration` | 14 | SQLite 适配器、导入幂等、全链路、schema 迁移、多作品 URN 隔离、越界偏移、真实双作品共存 |
-| `tests/contract` | 20 | 本机 API 契约：查询、段落、上下文、引文导出、缺口、拒答原因、错误码映射、公网只读演示隔离 |
-| 合计 | 81 | 全部通过；CI 在 Python 3.11 与 3.12 上各跑一遍，并校验单源文件不超过 300 行 |
+| `tests/unit` | 58 | 坐标解析与生成、主题坐标引用校验、逐字校验、授权矩阵、URN 边界、繁简候选、《道德經》双版解析、引文格式、缺口聚合、对比度、静态调用图、TEI/ZIM 解析 |
+| `tests/integration` | 17 | SQLite 适配器、导入幂等、全链路、schema 迁移、多作品 URN 隔离、越界偏移、真实双作品共存、单文档导入与授权门控 |
+| `tests/contract` | 28 | 本机 API 契约：查询、段落、上下文、引文导出、缺口回看与 CSV、拒答原因、错误码映射、公网只读演示隔离、MCP stdio 互操作 |
+| 合计 | 103 | 全部通过；CI 在 Python 3.11 与 3.12 上各跑一遍，并校验单源文件不超过 300 行（含 `apps/mcp`） |
 
 前端类型检查与生产构建一并纳入验证：
 
@@ -432,6 +452,7 @@ cd apps/web && npm run build
 | --- | --- | --- | --- | --- | --- |
 | Python 3.11.1 / SQLite 3.45.1，单机本地（`docs/BENCHMARK.md` 基线） | 2026-12-22 | 100 | 0.65 ms | 2.38 ms | 16.90 ms |
 | Python 3.12.11 / SQLite 3.49.1，2 vCPU 容器，3 GB 内存 | 2026-12-23 | 100 | 23.97 ms | 96.14 ms | 113.25 ms |
+| Python 3.11.1 / SQLite 3.45.1，本机（双作品 1133 段，v0.1.0） | 2026-12-25 | 100 | 0.76 ms | 4.21 ms | 27.89 ms |
 
 两次测量差一个数量级，说明该指标对 CPU 与运行环境高度敏感。设计门槛是 P95 小于 300 ms，两者都满足；但**引用性能数字时必须带上环境**，否则没有意义。复跑请以本机结果为准，并把环境一并记录。
 
@@ -467,8 +488,8 @@ cd apps/web && npm run build
 
 | 版本 | 范围 | 关键约束 |
 | --- | --- | --- |
-| V0.1（当前） | 单本公版原典 + 1 个合法译本；主题坐标索引与 FTS5 子串检索；逐字校验闸门；原本/译本并置；拒答与缺口；本机 API 与网页界面 | 零模型、零外部服务、规则与数据可人工审阅 |
-| V0.2 | 受控词表与章节结构扩展；多本书库；导入工具链完善；缺口回看界面；本机 stdio 只读 MCP 证据服务（已实现） | 保持内核接口不变，MCP 默认关闭且不监听端口 |
+| V0.1（v0.1.0 已发布） | 2 部公版原典各含原本与译本（《論語》《道德經》共 4 版本，1133 段）；主题坐标索引与 FTS5 子串检索；逐字校验闸门；原本/译本并置；拒答与缺口；本机 API、网页界面、stdio 只读 MCP、缺口回看与单文档导入 | 零模型、零外部服务、规则与数据可人工审阅 |
+| V0.2 | 受控词表与章节结构扩展；缺口驱动的小步扩书；TEI P5 完整导入导出与 ZIM 适配器完善 | 保持内核接口不变，MCP 默认关闭且不监听端口 |
 | V0.3 | 本地模型仅做「问题到坐标」路由的可选插件，可开关、可卸载 | 不生成文字，不改变证据闸门与并置输出 |
 | V1.0 | 学科分类轴（LCC 或中图法）、TEI P5 完整导入导出、多语料适配器、社区映射数据贡献流程 | 数据层与代码层许可持续分离 |
 
@@ -617,7 +638,7 @@ Project Gutenberg eBook #3330)
 
 - **本机服务**：FastAPI、Starlette、Uvicorn、Pydantic。
 - **存储与检索**：SQLite 及其 FTS5 扩展（`trigram` 分词器）。
-- **界面**：React、Vite、Tailwind CSS、Radix UI、TanStack Query、Zustand、Lucide、react-resizable-panels。
+- **界面**：React、Vite、Tailwind CSS、Radix UI、TanStack Query、Zustand、Lucide。
 - **工具链**：pytest、httpx、TypeScript、npm。
 
 ### 若本项目的输出被用于发表

@@ -4,7 +4,7 @@
 |---|---|
 | 文档编号 | TD-ARC-001 |
 | 版本 | 0.1.0 |
-| 状态 | 基线草案（待审批） |
+| 状态 | 基线已确认（v0.1.0 发版基线，2026-12-25 完成 GO-01 至 GO-16 验收） |
 | 日期 | 2026-12-22 |
 | 适用范围 | V0.1 最小可验证版本，兼顾 V0.2 至 V1.0 的扩展边界 |
 | 关联文档 | TD-PRD-001《产品需求文档》、TD-IMP-001《可实施计划方案》、TD-VER-001《版本与兼容性矩阵》 |
@@ -43,7 +43,7 @@
 | 图标 | Lucide React | 1.95.0 | React 16.5.1 | 单一图标源 |
 | 服务端状态 | TanStack Query | 5.108.9 | React 18 | 缓存、加载、错误与重试标准化 |
 | 客户端 UI 状态 | Zustand | 5.1.1 | Node 12.20 | 仅管理选中版本、分栏比例与视图筛选 |
-| 分栏布局 | react-resizable-panels | 4.27.7 | React 18 | 原本与译本对勘的核心交互 |
+| 分栏布局 | CSS Grid（Tailwind 响应式类） | 内置 | 浏览器原生 | 原本与译本对勘：桌面双栏并排、窄屏上下堆叠，高度随内容自适应 |
 | 暂缓依赖 | Motion、Magic UI、Aceternity UI、dnd-kit、Recharts | 不安装 | 不适用 | 与「最少必要依赖、避免过度装饰」约束冲突，按需再引入 |
 
 版本策略为「主基线取最新稳定版，源码声明并测试明确兼容下限，低版本环境使用预构建产物或按降级路径调整」。完整依赖清单、官方兼容范围、CI 测试矩阵与降级路径见 TD-VER-001。运行时通过 `sqlite3.sqlite_version_info` 与依赖下限检查给出明确的不兼容提示，不静默降级。
@@ -656,7 +656,7 @@ App
 │   ├── CoordinateBar              # 共用逻辑坐标与命中概览
 │   ├── RouteGroup                 # 按 concept / fragment / stance 分组
 │   │   └── EvidenceCard           # 引文块、版本标签、校验标签、跳转
-│   └── CollationPanel             # react-resizable-panels 双栏
+│   └── CollationPanel             # CSS Grid 双栏，窄屏堆叠
 │       ├── OriginalPane           # 原本/校勘本，衬线体
 │       └── TranslationPane        # 译本，衬线体，显式「译文」标签
 └── StateLayer
@@ -727,7 +727,7 @@ App
 ### ADR-006 前端按需裁剪依赖
 
 - 背景：推荐技术栈包含视觉特效合集、动效库、拖拽库与图表库。
-- 决策：V0.1 仅保留 React、TypeScript、Vite、Tailwind、shadcn/ui（Radix 源码）、Lucide、TanStack Query、Zustand、react-resizable-panels；其余暂缓。
+- 决策：V0.1 仅保留 React、TypeScript、Vite、Tailwind、shadcn/ui（Radix 源码）、Lucide、TanStack Query、Zustand；其余暂缓。v0.1.0 将对勘双栏改用 CSS Grid 并移除 `react-resizable-panels`，避免固定高度容器裁切长译本。
 - 后果：依赖少、构建快、视觉克制；未来做书架拖拽或统计时需再引入。
 - 撤销条件：出现明确的对应功能需求且无法用现有能力实现。
 
@@ -753,8 +753,8 @@ App
 
 | 场景 | 目标 | 优化手段 |
 |---|---|---|
-| 3 字以上片段查询 | P95 小于 300ms（待实测） | FTS5 外部内容表、只查必要列、结果上限 |
-| 1 至 2 字降级查询 | 小于 2s（待实测） | 限定单版本范围、结果上限、超时返回 E-004 |
+| 3 字以上片段查询 | P95 小于 300ms；实测 P95 4.21 ms（Python 3.11.1 / SQLite 3.45.1，1133 段） | FTS5 外部内容表、只查必要列、结果上限 |
+| 1 至 2 字降级查询 | 小于 2s；实测 P50 2.44 ms、最大 2.94 ms（同环境） | 限定单版本范围、结果上限、超时返回 E-004 |
 | 首次建库导入 | 不设硬目标，记录耗时 | 单事务批量写入，避免逐段提交 |
 | 前端交互响应 | 输入防抖 200ms | React 状态局部化、查询结果缓存 |
 
@@ -813,6 +813,6 @@ App
 
 ## 16. 待核事项
 
-1. V0.1 具体选书与译本的版本、授权凭证与辖区判定尚未最终锁定。
+1. V0.1 选书与译本已锁定为《論語》与《道德經》各含原本与 Legge 英译，共 4 个版本，授权凭证与辖区判定见 `corpora/LICENSES.csv`。
 2. 字符偏移以 Python 码点为准；若后续接入以 UTF-16 或 UTF-8 字节计位的外部工具，需在适配器边界显式换算并加测试。
 3. FTS5 trigram 索引体积与实际查询延迟须在真实语料上实测后填入性能预算栏。

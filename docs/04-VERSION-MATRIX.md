@@ -4,7 +4,7 @@
 |---|---|
 | 文档编号 | TD-VER-001 |
 | 版本 | 0.1.0 |
-| 状态 | 基线草案（待审批） |
+| 状态 | 基线已确认（v0.1.0 发版基线，2026-12-25 实测 Python 3.11 / Node 20.19 下限） |
 | 日期 | 2026-12-22 |
 | 实测来源 | PyPI JSON API、npm registry、endoflife.date、本机 Python 3.11.1 内置 SQLite |
 | 关联文档 | TD-PRD-001、TD-ARC-001、TD-IMP-001 |
@@ -98,12 +98,11 @@ FastAPI 0.168.4 的传递依赖还包括 `anyio>=4.1.0`、`typing-extensions>=4.
 | `lucide-react` | 1.95.0 | `^1.95.0` | React `^16.5.1 \|\| ^17 \|\| ^18 \|\| ^19` | 图标 |
 | `@tanstack/react-query` | 5.108.9 | `^5.108.9` | React `^18 \|\| ^19` | 服务端状态 |
 | `zustand` | 5.1.1 | `^5.1.1` | Node >=12.20.0 | UI 状态 |
-| `react-resizable-panels` | 4.27.7 | `^4.27.7` | React `^18 \|\| ^19` | 对勘双栏 |
 | `shadcn` | 4.24.1 | CLI 用 `npx shadcn@4.24.1` | Node >=20.18.1 | 组件源码初始化 |
 
 Radix UI 以 shadcn/ui 源码复制方式纳入仓库，按实际使用的组件逐个安装对应 `@radix-ui/*` 子包并记入锁文件，不整包引入。
 
-前端源码兼容规则：不使用 React 19 独有 API（如 `use()`、Server Actions），不使用 TypeScript 7 独有语法特性；`@tanstack/react-query`、`react-resizable-panels`、`lucide-react` 的 peer 依赖均同时覆盖 React 18 与 19，为降级留出实际路径。
+前端源码兼容规则：不使用 React 19 独有 API（如 `use()`、Server Actions），不使用 TypeScript 7 独有语法特性；`@tanstack/react-query`、`lucide-react` 的 peer 依赖均同时覆盖 React 18 与 19，为降级留出实际路径。对勘双栏已改为自适应 CSS Grid（2026-12-25），移除 `react-resizable-panels`，直接依赖数由 7 降为 6。
 
 暂缓依赖：`motion`、`@dnd-kit/*`、`recharts`、Magic UI 与 Aceternity UI 相关包。
 
@@ -132,10 +131,10 @@ Radix UI 以 shadcn/ui 源码复制方式纳入仓库，按实际使用的组件
 
 | 检查项 | 执行环境 | 判定 |
 |---|---|---|
-| 内核与服务单测 | Python 3.11、3.12、3.13、3.14、3.15 | 全部通过 |
-| SQLite 下限 | SQLite 3.34.0 与当前内置版本 | FTS5 trigram 检索用例通过 |
-| 前端类型检查与构建 | Node 20.19、22、24、26 | 全部通过 |
-| React 下限 | React 18.3.1 与 19.3.1 | 组件测试通过（V0.2 起纳入 CI） |
+| 内核与服务单测 | Python 3.11、3.12（CI）；内核 3.10 语法检查 | 已实测通过；3.13–3.15 在兼容范围内未实测 |
+| SQLite 下限 | 当前内置版本 3.45.1 / 3.49.1 | 已实测 FTS5 trigram 检索用例通过；3.34.0 下限未实测 |
+| 前端类型检查与构建 | Node 20.19.0 与 22.22.3 | 已实测通过；24、26 在兼容范围内未实测 |
+| React 下限 | React 18.3.1 与 19.3.1 | 当前仅 19.3.1 实测构建；前端组件测试尚未建立 |
 | 依赖许可核对 | 每次锁文件变更 | 许可清单更新且无禁止许可 |
 
 ### 6.2 版本复核命令

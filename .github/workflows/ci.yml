@@ -37,7 +37,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          roots = ("core", "adapters", "apps/api", "apps/web/src", "scripts", "tests")
+          roots = ("core", "adapters", "apps/api", "apps/mcp", "apps/web/src", "scripts", "tests")
           exts = {".py", ".ts", ".tsx", ".css"}
           violations = []
           for root in roots:
