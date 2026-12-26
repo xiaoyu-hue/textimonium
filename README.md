@@ -2,36 +2,18 @@
 
 [![CI](https://github.com/xiaoyu-hue/textimonium/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyu-hue/textimonium/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/badge/Release-v0.1.0-brightgreen.svg)](https://github.com/xiaoyu-hue/textimonium/releases/tag/v0.1.0)
-[![Status](https://img.shields.io/badge/Status-v0.2%20dev-orange.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Docs: CC BY 4.0](https://img.shields.io/badge/Docs-CC%20BY%204.0-lightgrey.svg)](LICENSE-DOCS.md)
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.168.4-009688.svg)](docs/04-VERSION-MATRIX.md)
-[![Uvicorn](https://img.shields.io/badge/Uvicorn-0.58.0-0F766E.svg)](docs/04-VERSION-MATRIX.md)
-[![Pydantic](https://img.shields.io/badge/Pydantic-2.14.4-E92063.svg)](docs/04-VERSION-MATRIX.md)
-[![Starlette](https://img.shields.io/badge/Starlette-1.11.2-4B8BBE.svg)](docs/04-VERSION-MATRIX.md)
-[![SQLite](https://img.shields.io/badge/SQLite-3.34%2B-003B57.svg)](docs/04-VERSION-MATRIX.md)
-[![FTS5 trigram](https://img.shields.io/badge/FTS5-trigram-0F766E.svg)](docs/02-ARCHITECTURE.md)
-[![OpenCC](https://img.shields.io/badge/OpenCC-0.1.7-2563EB.svg)](docs/04-VERSION-MATRIX.md)
+[![SQLite + FTS5 trigram](https://img.shields.io/badge/SQLite-FTS5%20trigram-003B57.svg)](docs/02-ARCHITECTURE.md)
+[![MCP stdio](https://img.shields.io/badge/MCP-stdio%20readonly-7C3AED.svg)](README.md#本机-mcp-证据服务)
+[![CTS URN](https://img.shields.io/badge/CTS-URN-1E40AF.svg)](README.md#坐标cts-urn)
 
 [![React](https://img.shields.io/badge/React-19.3.1-61DAFB.svg)](apps/web/package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.1.2-3178C6.svg)](apps/web/package.json)
 [![Vite](https://img.shields.io/badge/Vite-8.4.5-646CFF.svg)](apps/web/package.json)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.3.5-06B6D4.svg)](apps/web/package.json)
-[![TanStack Query](https://img.shields.io/badge/TanStack%20Query-5.108.9-FF4154.svg)](apps/web/package.json)
-[![Zustand](https://img.shields.io/badge/Zustand-5.1.1-8B5CF6.svg)](apps/web/package.json)
-[![Radix UI](https://img.shields.io/badge/Radix%20UI-1.5.4-111827.svg)](apps/web/package.json)
-[![Lucide](https://img.shields.io/badge/Lucide-1.95.0-F56565.svg)](apps/web/package.json)
-[![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-5FA04E.svg)](docs/04-VERSION-MATRIX.md)
-[![npm](https://img.shields.io/badge/npm-lockfile-CB3837.svg)](apps/web/package-lock.json)
-
-[![MCP stdio](https://img.shields.io/badge/MCP-stdio%20readonly-7C3AED.svg)](README.md#本机-mcp-证据服务)
-[![JSON--RPC 2.0](https://img.shields.io/badge/JSON--RPC-2.0-4F46E5.svg)](apps/mcp/protocol.py)
-[![CTS URN](https://img.shields.io/badge/CTS-URN-1E40AF.svg)](README.md#坐标cts-urn)
-[![TEI P5](https://img.shields.io/badge/TEI-P5-0F766E.svg)](adapters/parsers/tei.py)
-[![pytest](https://img.shields.io/badge/pytest-9.2.0-0A9EDC.svg)](docs/QA-CHECKLIST.md)
-[![httpx](https://img.shields.io/badge/httpx-0.29.0-0A9EDC.svg)](docs/04-VERSION-MATRIX.md)
 
 面向合法公版与开放许可原典的本地证据引擎。
 

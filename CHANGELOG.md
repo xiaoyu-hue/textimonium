@@ -7,7 +7,8 @@ V0.3 方案 C：可选「问题→坐标」本地模型路由，默认关闭、�
 - 新增 `apps/router/`：定义 `LocalModelRouter` 契约与 `guarded_hits` 统一闸门；`local_http.py` 只接受 `127.0.0.1` / `localhost`，超时 2 秒，仅提取响应中的 `urn:cts:` 字符串；`deterministic.py` 提供零模型确定性实现。
 - 模型输出的每个 URN 均须经 `core/services/passage.py` 的 `hit_from_passage` 逐字校验与授权门控，不生成解释文字，不改变三路主链路；`RoutePlan` 仅增加 `extra_hits` 数据字段，不含可选能力条件分支。
 - 装配层通过动态导入加载，删除 `apps/router/` 即自动降级为 None；CI 行数检查与静态调用图检查覆盖该目录。
-- 测试 114 增至 122；同步 README（含全体技术栈徽章）、PRD、架构设计与验收清单。
+- 测试 114 增至 122；同步 README、PRD、架构设计与验收清单。
+- README 顶部徽章从 32 枚精简至 12 枚（状态 3 枚、核心技术栈 9 枚），完整依赖与锁定版本仍见「技术栈」表与 `docs/04-VERSION-MATRIX.md`。
 
 ## 0.2.0 (未发布，2026-12-26)
 
