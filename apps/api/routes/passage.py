@@ -9,6 +9,7 @@ from apps.api.schemas import serialize_hit
 from core.domain.errors import PassageNotFoundError
 from core.domain.models import EvidenceHit
 from core.domain.urn import parse_urn
+from core.services.chapter import parent_scope
 from core.services.passage import counterpart_hits, hit_from_passage as core_hit_from_passage
 
 router = APIRouter(prefix="/api", tags=["passage"])
@@ -43,6 +44,7 @@ def get_context(
     return {
         "expression_id": parsed.version,
         "logical_passage": parsed.logical_passage,
+        "scope": parent_scope(parsed.logical_passage),
         "highlight": {"start": parsed.char_start, "end": parsed.char_end},
         "passages": [
             {

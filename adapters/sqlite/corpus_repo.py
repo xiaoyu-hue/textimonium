@@ -5,6 +5,7 @@ from __future__ import annotations
 import sqlite3
 
 from core.domain.models import Expression, ExpressionType, LicenseStatus, Passage, Stance, TopicCoordinate, WorkUrn
+from core.services.chapter import sibling_window
 
 
 class SqliteCorpusRepository:
@@ -83,10 +84,8 @@ class SqliteCorpusRepository:
             (expression_id,),
         ).fetchall()
         items = [self._to_passage(r) for r in rows]
-        idx = next((i for i, p in enumerate(items) if p.logical_passage == logical_passage), None)
-        if idx is None:
-            return []
-        return items[max(0, idx - radius) : idx + radius + 1]
+        window = set(sibling_window([p.logical_passage for p in items], logical_passage, radius))
+        return [p for p in items if p.logical_passage in window]
 
     def list_logical_passages(self, expression_id: str) -> list[str]:
         rows = self.conn.execute(

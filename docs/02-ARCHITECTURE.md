@@ -776,7 +776,7 @@ App
 
 | 阶段 | 新增内容 | 对内核的影响 |
 |---|---|---|
-| V0.2 | 方案 B 受控词表与章节结构扩展、多书库、缺口回看、一键启动 | 新增词表端口实现与主题数据，内核主链路不变（0.2.0 已实现 `core/ports/vocabulary.py`、`core/services/vocabulary.py`、`adapters/vocabularies/file_vocabulary.py`、`core/services/vocab_auto.py`、`scripts/auto_vocab.py` 与 `bootstrap.sh`）；全自动派生只生成检索候选词，不新增主题坐标、不判定立场、不放宽授权 |
+| V0.2 | 方案 B 受控词表与章节结构扩展、多书库、缺口回看、一键启动 | 新增词表端口实现与主题数据，内核主链路不变（0.2.0 已实现 `core/ports/vocabulary.py`、`core/services/vocabulary.py`、`adapters/vocabularies/file_vocabulary.py`、`core/services/vocab_auto.py`、`scripts/auto_vocab.py` 与 `bootstrap.sh`；章节结构扩展由 `core/services/chapter.py` 按父章节限定上下文边界，不改动逐字校验与授权）；全自动派生只生成检索候选词，不新增主题坐标、不判定立场、不放宽授权 |
 | V0.3 | 方案 C 本地模型仅做问题到坐标路由，作为可开关插件 | 新增一个可删除的路由适配器（`apps/router/`），输出仍过 `core/services/passage.py` 逐字校验与并置；内核仅增加 `RoutePlan.extra_hits` 数据字段，不含可选能力条件分支（A-8） |
 | V1.0 | LCC 或中图法学科轴、TEI P5 完整导入导出、ZIM 适配器、社区映射数据贡献流程 | 新增适配器与数据校验工具，领域模型保持稳定 |
 

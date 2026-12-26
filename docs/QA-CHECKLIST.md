@@ -131,3 +131,15 @@
 | AC-39 | `bootstrap.sh --no-start` 建环境、装锁文件、导入语料并派生自动词表 | 本机实跑 | 通过 |
 | AC-40 | 本地模型路由默认关闭；启用后只输出经逐字校验与授权门控的 URN，不生成文字 | `tests/unit/test_router.py` + `tests/contract/test_router_api.py` | 通过 |
 | AC-41 | `local-http` 只接受回环地址，伪造 URN 与解释文本被拦截 | `tests/unit/test_router.py` + 本机模拟服务契约测试 | 通过 |
+
+## 2026-12-27 补充验收（0.3.0 未发布）
+
+| 项目 | 内容 |
+|---|---|
+| 测试命令 | 隔离环境安装 `requirements.lock` 后 `.venv/bin/python -m pytest -q` → 131 passed、1 skipped；单源文件行数上限检查 → 通过 |
+
+| 编号 | 新增检查项 | 方法 | 结果 |
+|---|---|---|---|
+| AC-42 | 《孟子》中文原本 260 段按 14 卷 260 章切分，授权登记完整，4 条真实缺口转为逐字命中且无虚构对勘 | `tests/unit/test_mencius_parser.py` + `tests/integration/test_real_multibook.py` | 通过 |
+| AC-43 | 三作品共存时 URN 与对勘不串书，语料外查询仍拒答并记缺口 | `tests/integration/test_real_multibook.py` | 通过 |
+| AC-44 | 上下文按同父章节展开，不跨卷串章；单级坐标保持顺序窗口；响应含 `scope` | `tests/unit/test_chapter.py` + `tests/integration/test_real_multibook.py` | 通过 |

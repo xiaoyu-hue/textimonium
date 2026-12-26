@@ -79,6 +79,26 @@ def test_analects_query_not_polluted_by_tao(client):
     )
 
 
+def test_context_respects_chapter_boundaries(client):
+    ctx = client.get(
+        "/api/context/urn:cts:textimonium:mencius.mencius.mencius-zh-original:4.1"
+    ).json()
+    assert ctx["scope"] == "4"
+    assert [p["logical_passage"] for p in ctx["passages"]] == ["4.1", "4.2"]
+
+    ctx = client.get(
+        "/api/context/urn:cts:textimonium:analects.confucian_analects.analects-zh-original:2.1"
+    ).json()
+    assert ctx["scope"] == "2"
+    assert all(p["logical_passage"].startswith("2.") for p in ctx["passages"])
+
+    ctx = client.get(
+        "/api/context/urn:cts:textimonium:tao.dao_de_jing.tao-zh-original:1"
+    ).json()
+    assert ctx["scope"] is None
+    assert [p["logical_passage"] for p in ctx["passages"]] == ["1", "2"]
+
+
 def test_simplified_tao_topic_and_refusal(client):
     r = client.post("/api/query", json={"query": "无为"}).json()
     hits = _all_hits(r)
