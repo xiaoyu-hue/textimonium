@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 
 from adapters.parsers.analects import parse_en as parse_analects_en
 from adapters.parsers.analects import parse_zh as parse_analects_zh
+from adapters.parsers.mencius import parse_zh as parse_mencius_zh
 from adapters.parsers.tao import parse_en as parse_tao_en
 from adapters.parsers.tao import parse_zh as parse_tao_zh
 from adapters.sqlite.connection import connect, init_db
@@ -146,7 +147,22 @@ def all_books(corpora: Path) -> list[BookSpec]:
         en_passages=tao_en.passages,
         topic_file="tao.json",
     )
-    return [analects, tao]
+    mencius_zh = parse_mencius_zh(
+        (corpora / "mencius" / "mencius_zh_original.txt").read_text(encoding="utf-8")
+    )
+    # 《孟子》本版仅收录中文原本（Gutenberg #24178），未取得可逐段核验的公版英译，
+    # 因此 alignments 为空；INV-2 要求有译本时分列，不虚构对勘表达。
+    mencius = BookSpec(
+        batch_id="mencius-gutenberg-v1",
+        work_id="mencius",
+        author="Mencius",
+        lcc_class="B",
+        work_urn=WorkUrn("textimonium", "mencius", "mencius"),
+        passages={"mencius-zh-original": mencius_zh.passages},
+        alignments=[],
+        topic_file="mencius.json",
+    )
+    return [analects, tao, mencius]
 
 
 def _refresh_topics_for_work(conn, work_urn: WorkUrn, path: Path) -> int:

@@ -18,8 +18,9 @@
 | `sample_book/analects_en_legge.txt` | The Analects of Confucius，James Legge 译 | Project Gutenberg eBook #3330 | 公版 |
 | `tao/tao_zh_original.txt` | 《道德經》中文原文 | Project Gutenberg eBook #7337 | 公版 |
 | `tao/tao_en_legge.txt` | The Tao Teh King，James Legge 译 | Project Gutenberg eBook #216 | 公版 |
+| `mencius/mencius_zh_original.txt` | 《孟子》中文原文（仅原本，无英译对勘） | Project Gutenberg eBook #24178 | 公版（美国标注） |
 
-四份文本均保留了 Project Gutenberg 的完整头部声明与尾部许可文本。使用、再分发或引用其中文本时，
+五份文本均保留了 Project Gutenberg 的完整头部声明与尾部许可文本。《孟子》底本为 1975 年《孟子譯解》繁體排印本转录，原文属古籍公版；现代排印与标点在其他辖区的权利状态请自行核验。使用、再分发或引用其中文本时，
 须遵守 Project Gutenberg License（<https://www.gutenberg.org/policy/license.html>）与所在辖区法律；
 公版状态在美国已确认，其他辖区请自行核验。
 

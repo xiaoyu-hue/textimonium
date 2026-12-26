@@ -52,7 +52,7 @@ def test_stdio_handshake_and_readonly_tools(db_path):
     tools = {t["name"]: t for t in out[3]["result"]["tools"]}
     assert set(tools) == {"catalog", "query", "verify_quote", "resolve_urn", "get_context", "cite"}
     assert all(t["annotations"]["readOnlyHint"] is True for t in tools.values())
-    assert len(out[4]["result"]["structuredContent"]["works"]) == 2
+    assert len(out[4]["result"]["structuredContent"]["works"]) == 3
 
     hit = out[5]["result"]["structuredContent"]
     assert hit["status"] == "verified"

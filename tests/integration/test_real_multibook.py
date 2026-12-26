@@ -1,4 +1,4 @@
-"""真实双作品语料共存时的导入、坐标隔离与对勘测试。"""
+"""真实三作品语料共存时的导入、坐标隔离与对勘测试。"""
 
 from pathlib import Path
 
@@ -22,12 +22,39 @@ def _all_hits(result):
     return [h for g in result.get("groups", []) for h in g["hits"]]
 
 
-def test_catalog_and_health_two_works(client):
-    assert client.get("/api/health").json()["passages"] == 1133
+def test_catalog_and_health_three_works(client):
+    assert client.get("/api/health").json()["passages"] == 1393
     works = {w["work_id"]: w for w in client.get("/api/catalog").json()["works"]}
-    assert set(works) == {"confucian_analects", "dao_de_jing"}
+    assert set(works) == {"confucian_analects", "dao_de_jing", "mencius"}
     assert works["dao_de_jing"]["canonical_title"] == "道德經"
     assert works["dao_de_jing"]["urn_textgroup"] == "tao"
+    assert works["mencius"]["canonical_title"] == "孟子"
+    assert works["mencius"]["urn_textgroup"] == "mencius"
+
+
+def test_mencius_query_has_own_urn_and_no_fake_counterpart(client):
+    r = client.post("/api/query", json={"query": "民為貴"}).json()
+    hits = _all_hits(r)
+    assert hits
+    zh = next(h for h in hits if h["expression_id"] == "mencius-zh-original")
+    assert zh["urn"].startswith("urn:cts:textimonium:mencius.mencius.mencius-zh-original:14.14")
+    assert "民為貴，社稷次之，君為輕" in zh["quote"]
+    assert zh["counterparts"] == []
+
+
+def test_gap_driven_mencius_queries_do_not_pollute_other_works(client):
+    for query, ref in [("浩然之氣", "3.2"), ("富貴不能淫", "6.2"), ("得道者多助", "4.1")]:
+        hits = _all_hits(client.post("/api/query", json={"query": query}).json())
+        assert any(
+            h["expression_id"] == "mencius-zh-original" and h["logical_passage"] == ref
+            for h in hits
+        )
+        assert all(
+            h["urn"].startswith("urn:cts:textimonium:mencius.")
+            for h in hits
+            if h["expression_id"] == "mencius-zh-original"
+        )
+    assert client.post("/api/query", json={"query": "逍遙遊"}).json()["status"] == "refusal"
 
 
 def test_tao_query_has_own_urn_and_counterpart_only(client):

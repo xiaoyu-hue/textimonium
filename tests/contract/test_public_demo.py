@@ -18,7 +18,7 @@ def _db(tmp_path: Path) -> Path:
 def test_public_demo_hides_admin_routes_and_gap_storage(tmp_path):
     db = _db(tmp_path)
     client = TestClient(create_app(db, public_demo=True))
-    assert client.get("/api/health").json()["passages"] == 1133
+    assert client.get("/api/health").json()["passages"] == 1393
     assert client.get("/api/catalog").status_code == 200
     assert client.post("/api/query", json={"query": "道可道"}).json()["status"] == "ok"
     assert client.get("/api/gaps").status_code == 404

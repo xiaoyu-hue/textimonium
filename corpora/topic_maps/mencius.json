@@ -1,0 +1,71 @@
+{
+  "batch_id": "mencius-gutenberg-v1",
+  "coordinates": [
+    {
+      "canonical_topic": "仁義",
+      "stance": "neutral",
+      "target_ref": "mencius-zh-original:1.1",
+      "rationale": "孟子見梁惠王，開篇以「亦有仁義而已矣」回應利之問",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "仁義", "alias_type": "exact"},
+        {"alias_text": "亦有仁義而已矣", "alias_type": "keyword"}
+      ]
+    },
+    {
+      "canonical_topic": "浩然之氣",
+      "stance": "neutral",
+      "target_ref": "mencius-zh-original:3.2",
+      "rationale": "公孫丑問「何謂浩然之氣」，孟子論養氣與知言",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "浩然之氣", "alias_type": "exact"},
+        {"alias_text": "何謂浩然之氣", "alias_type": "question"}
+      ]
+    },
+    {
+      "canonical_topic": "得道多助",
+      "stance": "neutral",
+      "target_ref": "mencius-zh-original:4.1",
+      "rationale": "「得道者多助，失道者寡助」論天時地利人和",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "得道者多助", "alias_type": "exact"},
+        {"alias_text": "天時不如地利", "alias_type": "keyword"}
+      ]
+    },
+    {
+      "canonical_topic": "性善",
+      "stance": "neutral",
+      "target_ref": "mencius-zh-original:5.1",
+      "rationale": "「孟子道性善，言必稱堯舜」為性善論出處",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "性善", "alias_type": "exact"},
+        {"alias_text": "孟子道性善", "alias_type": "keyword"}
+      ]
+    },
+    {
+      "canonical_topic": "大丈夫",
+      "stance": "neutral",
+      "target_ref": "mencius-zh-original:6.2",
+      "rationale": "「富貴不能淫，貧賤不能移，威武不能屈，此之謂大丈夫」",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "富貴不能淫", "alias_type": "exact"},
+        {"alias_text": "大丈夫", "alias_type": "keyword"}
+      ]
+    },
+    {
+      "canonical_topic": "民為貴",
+      "stance": "neutral",
+      "target_ref": "mencius-zh-original:14.14",
+      "rationale": "「民為貴，社稷次之，君為輕」論民本次序",
+      "review_status": "approved",
+      "aliases": [
+        {"alias_text": "民為貴", "alias_type": "exact"},
+        {"alias_text": "民貴君輕", "alias_type": "keyword"}
+      ]
+    }
+  ]
+}
