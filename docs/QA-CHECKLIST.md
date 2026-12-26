@@ -118,3 +118,16 @@
 | AC-35 | 受控词表精确匹配与问法后缀剥离，draft 条目不参与，篡改句不扩展 | `tests/unit/test_vocabulary.py` | 通过 |
 | AC-36 | 「仁爱是什么」「无为而治的意思」「学习的方法」命中已审核主题坐标且逐字通过 | `tests/contract/test_vocabulary_api.py` | 通过 |
 | AC-37 | 词表启用后 AC-03 短词降级、AC-07 篡改拦截与库外拒答语义不变；MCP 共用同一词表 | `tests/contract/test_vocabulary_api.py` | 通过 |
+
+## 2026-12-27 补充验收（0.2.0 / 0.3.0 未发布）
+
+| 项目 | 内容 |
+|---|---|
+| 测试命令 | `.venv/bin/python -m pytest -q` → 122 passed；`./bootstrap.sh --no-start` → 通过；CI 单文件行数上限检查（含 `apps/router`）→ 通过 |
+
+| 编号 | 新增检查项 | 方法 | 结果 |
+|---|---|---|---|
+| AC-38 | 全自动词表派生只收录已授权正文逐字出现过的字面，幂等且可整文件删除 | `tests/unit/test_vocab_auto.py` + `tests/integration/test_auto_vocab_cli.py` | 通过 |
+| AC-39 | `bootstrap.sh --no-start` 建环境、装锁文件、导入语料并派生自动词表 | 本机实跑 | 通过 |
+| AC-40 | 本地模型路由默认关闭；启用后只输出经逐字校验与授权门控的 URN，不生成文字 | `tests/unit/test_router.py` + `tests/contract/test_router_api.py` | 通过 |
+| AC-41 | `local-http` 只接受回环地址，伪造 URN 与解释文本被拦截 | `tests/unit/test_router.py` + 本机模拟服务契约测试 | 通过 |

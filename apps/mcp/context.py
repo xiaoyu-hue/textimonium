@@ -26,10 +26,18 @@ class EvidenceContext:
     topics: SqliteTopicIndex
     normalizer: OpenccNormalizer
     vocabulary: FileVocabulary
+    router: object | None = None
 
 
-VOCABULARY_PATH = Path(__file__).resolve().parents[2] / "corpora" / "vocabularies" / "core.json"
-_SHARED_VOCABULARY = FileVocabulary(VOCABULARY_PATH)
+_SHARED_VOCABULARY = FileVocabulary.load_default()
+
+
+def _load_optional_router():
+    try:
+        from apps.router import load_optional_router
+    except ImportError:
+        return None
+    return load_optional_router()
 
 
 def open_context(db_path: str | Path) -> EvidenceContext:
@@ -43,6 +51,7 @@ def open_context(db_path: str | Path) -> EvidenceContext:
         topics=SqliteTopicIndex(conn),
         normalizer=OpenccNormalizer(),
         vocabulary=_SHARED_VOCABULARY,
+        router=_load_optional_router(),
     )
 
 

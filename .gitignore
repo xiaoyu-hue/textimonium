@@ -6,5 +6,6 @@ apps/web/node_modules/
 textimonium.db
 textimonium.db-wal
 textimonium.db-shm
+corpora/vocabularies/auto.json
 .DS_Store
 *.log

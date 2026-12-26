@@ -18,6 +18,7 @@ class ControlledEntry:
     broader: tuple[str, ...] = ()
     work_ids: tuple[str, ...] = ()
     review_status: str = "approved"
+    origin: str = "manual"
 
 
 def normalize_term(raw: str, fold: Callable[[str], str] | None = None) -> str:
@@ -34,15 +35,15 @@ def normalize_term(raw: str, fold: Callable[[str], str] | None = None) -> str:
 
 
 _QUESTION_SUFFIXES = (
-    "是什么意思",
-    "怎么理解",
-    "是什么",
-    "指什么",
-    "的解释",
+    "是什麼意思", "是什么意思",
+    "怎麼理解", "怎么理解",
+    "是什麼", "是什么",
+    "指什麼", "指什么",
+    "的解釋", "的解释",
     "的方法",
     "的意思",
-    "何谓",
-    "何为",
+    "何謂", "何谓",
+    "何為", "何为",
 )
 
 
@@ -74,7 +75,7 @@ def expand_query(
         return []
     keys = {q, stem}
     candidates: list[str] = []
-    seen: set[str] = keys
+    seen: set[str] = {q}
 
     def add(term: str) -> None:
         norm = normalize_term(term, fold)

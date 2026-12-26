@@ -191,6 +191,13 @@ def present(
             if hits:
                 groups.append((route.value, _dedupe(hits)))
 
+    # 可选本地路由（V0.3）的候选已由 hit_from_passage 逐字校验与授权门控，
+    # 作为独立分组并置，不改写常规三路结果，不生成说明文字。
+    if plan.extra_hits:
+        extra = _dedupe(list(plan.extra_hits))
+        if extra:
+            groups.append(("router", extra))
+
     groups = [(name, hs) for name, hs in groups if hs]
     if not groups:
         reason = (

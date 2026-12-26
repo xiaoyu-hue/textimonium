@@ -20,9 +20,16 @@ from core.ports.topics import TopicIndex
 from core.ports.vocabulary import Vocabulary
 from dataclasses import dataclass
 
-ROOT = Path(__file__).resolve().parents[2]
-VOCABULARY_PATH = ROOT / "corpora" / "vocabularies" / "core.json"
-_SHARED_VOCABULARY = FileVocabulary(VOCABULARY_PATH)
+_SHARED_VOCABULARY = FileVocabulary.load_default()
+
+
+def _load_optional_router():
+    """动态加载 V0.3 可选路由；删除 apps/router/ 后自动降级为 None。"""
+    try:
+        from apps.router import load_optional_router
+    except ImportError:
+        return None
+    return load_optional_router()
 
 
 @dataclass
@@ -35,6 +42,7 @@ class Container:
     normalizer: QueryNormalizer
     vocabulary: Vocabulary
     public_demo: bool = False
+    router: object | None = None
 
 
 def initialize(db_path: str | Path) -> None:
@@ -57,6 +65,7 @@ def get_container(request: Request) -> Iterator[Container]:
             normalizer=OpenccNormalizer(),
             vocabulary=_SHARED_VOCABULARY,
             public_demo=bool(getattr(request.app.state, "public_demo", False)),
+            router=_load_optional_router(),
         )
     finally:
         conn.close()

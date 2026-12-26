@@ -1,13 +1,24 @@
 # 变更记录
 
+## 0.3.0 (未发布，2026-12-27)
+
+V0.3 方案 C：可选「问题→坐标」本地模型路由，默认关闭、可整目录卸载（A-8）。
+
+- 新增 `apps/router/`：定义 `LocalModelRouter` 契约与 `guarded_hits` 统一闸门；`local_http.py` 只接受 `127.0.0.1` / `localhost`，超时 2 秒，仅提取响应中的 `urn:cts:` 字符串；`deterministic.py` 提供零模型确定性实现。
+- 模型输出的每个 URN 均须经 `core/services/passage.py` 的 `hit_from_passage` 逐字校验与授权门控，不生成解释文字，不改变三路主链路；`RoutePlan` 仅增加 `extra_hits` 数据字段，不含可选能力条件分支。
+- 装配层通过动态导入加载，删除 `apps/router/` 即自动降级为 None；CI 行数检查与静态调用图检查覆盖该目录。
+- 测试 114 增至 122；同步 README（含全体技术栈徽章）、PRD、架构设计与验收清单。
+
 ## 0.2.0 (未发布，2026-12-26)
 
-V0.2 方案 B 第一块：受控词表，数据驱动降低人工标引的问法覆盖成本。
+V0.2 方案 B：受控词表与全自动缺口闭环，数据驱动降低人工标引的问法覆盖成本。
 
 - 新增 `core/ports/vocabulary.py`、`core/services/vocabulary.py` 与 `adapters/vocabularies/file_vocabulary.py`；词表数据 `corpora/vocabularies/core.json` 含 7 条人工审核条目（仁、學、禮、性、道、無為、上善若水）。
 - 查询侧仅在原字面、繁体变体两路候选皆空时，把「问法后缀剥离后精确匹配」的受控词条映射到已审核主题坐标；不做子串推断、不扩展字面片段路，保持 AC-03 短词降级与 AC-07 篡改拦截语义不变。
 - 词表键规范化增加「爲」(U+7232) → 「為」(U+70BA) 异体字归一，仅作用于匹配键，不改写正文与展示引文。
-- 本机 API 与本机 MCP 共用同一词表；测试 103 增至 110；同步 README、PRD、架构设计与验收清单。
+- 全自动词表闭环：`core/services/vocab_auto.py` 与 `scripts/auto_vocab.py` 从高频缺口派生检索候选词，仅收录在已授权正文中逐字出现至少 2 次的字面，产物 `corpora/vocabularies/auto.json` 可整文件删除且已加入 `.gitignore`；不新增主题坐标、不判定立场、不放宽授权。
+- 新增 `bootstrap.sh` 一键启动脚本（R-08）：建环境、装锁文件、导入语料、全自动派生词表并按 `127.0.0.1` 启动服务。
+- 本机 API 与本机 MCP 共用同一词表；测试 103 增至 114；README 顶部补充全体技术栈徽章；同步 PRD、架构设计与验收清单。
 
 ## 0.1.0 (2026-12-25)
 

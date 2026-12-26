@@ -1,10 +1,37 @@
 # 文证 / Textimonium
 
 [![CI](https://github.com/xiaoyu-hue/textimonium/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyu-hue/textimonium/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/Release-v0.1.0-brightgreen.svg)](https://github.com/xiaoyu-hue/textimonium/releases/tag/v0.1.0)
+[![Status](https://img.shields.io/badge/Status-v0.2%20dev-orange.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/Docs-CC%20BY%204.0-lightgrey.svg)](LICENSE-DOCS.md)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](pyproject.toml)
-[![Status](https://img.shields.io/badge/Status-v0.1%20preview-orange.svg)](CHANGELOG.md)
+
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.168.4-009688.svg)](docs/04-VERSION-MATRIX.md)
+[![Uvicorn](https://img.shields.io/badge/Uvicorn-0.58.0-0F766E.svg)](docs/04-VERSION-MATRIX.md)
+[![Pydantic](https://img.shields.io/badge/Pydantic-2.14.4-E92063.svg)](docs/04-VERSION-MATRIX.md)
+[![Starlette](https://img.shields.io/badge/Starlette-1.11.2-4B8BBE.svg)](docs/04-VERSION-MATRIX.md)
+[![SQLite](https://img.shields.io/badge/SQLite-3.34%2B-003B57.svg)](docs/04-VERSION-MATRIX.md)
+[![FTS5 trigram](https://img.shields.io/badge/FTS5-trigram-0F766E.svg)](docs/02-ARCHITECTURE.md)
+[![OpenCC](https://img.shields.io/badge/OpenCC-0.1.7-2563EB.svg)](docs/04-VERSION-MATRIX.md)
+
+[![React](https://img.shields.io/badge/React-19.3.1-61DAFB.svg)](apps/web/package.json)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.1.2-3178C6.svg)](apps/web/package.json)
+[![Vite](https://img.shields.io/badge/Vite-8.4.5-646CFF.svg)](apps/web/package.json)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.3.5-06B6D4.svg)](apps/web/package.json)
+[![TanStack Query](https://img.shields.io/badge/TanStack%20Query-5.108.9-FF4154.svg)](apps/web/package.json)
+[![Zustand](https://img.shields.io/badge/Zustand-5.1.1-8B5CF6.svg)](apps/web/package.json)
+[![Radix UI](https://img.shields.io/badge/Radix%20UI-1.5.4-111827.svg)](apps/web/package.json)
+[![Lucide](https://img.shields.io/badge/Lucide-1.95.0-F56565.svg)](apps/web/package.json)
+[![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-5FA04E.svg)](docs/04-VERSION-MATRIX.md)
+[![npm](https://img.shields.io/badge/npm-lockfile-CB3837.svg)](apps/web/package-lock.json)
+
+[![MCP stdio](https://img.shields.io/badge/MCP-stdio%20readonly-7C3AED.svg)](README.md#本机-mcp-证据服务)
+[![JSON--RPC 2.0](https://img.shields.io/badge/JSON--RPC-2.0-4F46E5.svg)](apps/mcp/protocol.py)
+[![CTS URN](https://img.shields.io/badge/CTS-URN-1E40AF.svg)](README.md#坐标cts-urn)
+[![TEI P5](https://img.shields.io/badge/TEI-P5-0F766E.svg)](adapters/parsers/tei.py)
+[![pytest](https://img.shields.io/badge/pytest-9.2.0-0A9EDC.svg)](docs/QA-CHECKLIST.md)
+[![httpx](https://img.shields.io/badge/httpx-0.29.0-0A9EDC.svg)](docs/04-VERSION-MATRIX.md)
 
 面向合法公版与开放许可原典的本地证据引擎。
 
@@ -81,9 +108,19 @@
 | --- | --- | --- |
 | Python | 3.11 及以上 | 服务层与内核均以此为准 |
 | SQLite | 3.34.0 及以上 | 需要 FTS5 与 `trigram` 分词器 |
-| Node.js | 22 及以上（可选） | 仅在修改前端源码时需要；日常使用不需要 |
+| Node.js | 20.19 及以上（可选） | 仅在修改前端源码时需要；日常使用不需要 |
 
-### 四步启动
+### 一键启动（推荐）
+
+```bash
+./bootstrap.sh                 # 建环境、装锁文件、导入语料、全自动派生词表、启动本机服务
+./bootstrap.sh --no-start      # 只准备环境与数据，不启动服务
+./bootstrap.sh --port=8766     # 指定本机端口（默认 8765）
+```
+
+脚本幂等，可重复执行；全程只绑定 `127.0.0.1`。
+
+### 手动四步启动
 
 ```bash
 python3.11 -m venv .venv                  # 1. 建虚拟环境
@@ -187,6 +224,26 @@ curl http://127.0.0.1:8765/api/health
 .venv/bin/python scripts/ingest_document.py --tei 书.xml --expression-id 版本标识
 .venv/bin/python scripts/ingest_document.py --zim-entry 条目.txt --expression-id 版本标识
 ```
+
+### 全自动词表闭环（无需人工）
+
+```bash
+.venv/bin/python scripts/auto_vocab.py             # 从高频缺口全自动派生词表，写入 auto.json
+.venv/bin/python scripts/auto_vocab.py --dry-run   # 只查看派生结果，不写文件
+```
+
+派生条件全部确定性：缺口至少出现 2 次、剥离问法后缀后精确匹配、候选词**逐字出现在已授权正文中至少 2 次**、且不与人工词表或已审核主题别名重复。产物 `corpora/vocabularies/auto.json` 由 `.gitignore` 排除，可整文件删除；`bootstrap.sh` 已在启动时自动执行。`auto.json` 只提供检索候选词，不新增主题坐标、不判定立场、不生成引文，展示仍过逐字与授权闸门。授权凭证与主题坐标立场仍按法律与学术责任由人工核验登记。
+
+### V0.3 可选本地模型路由（默认关闭）
+
+`apps/router/` 是可整目录删除的「问题→坐标」插件（ADR A-8）。模型只输出 CTS URN，全部经 `core/services/passage.py` 的逐字校验与授权门控后才成为证据，不生成解释文字。默认不加载，需显式设置环境变量：
+
+```bash
+TEXTIMONIUM_ROUTER=deterministic ./bootstrap.sh      # 零模型确定性路由
+TEXTIMONIUM_ROUTER=local-http TEXTIMONIUM_ROUTER_URL=http://127.0.0.1:9000/suggest ./bootstrap.sh
+```
+
+`local-http` 只接受 `http://127.0.0.1` 或 `http://localhost`，超时 2 秒，仅提取响应中的 `urn:cts:` 字符串；服务不可用时安静降级为常规三路查询，不产生外部请求。
 
 ### 坐标（CTS URN）
 
@@ -310,6 +367,7 @@ apps/web/         React 前端：查询、分组、对勘、上下文、四态
       │  HTTP（同源 /api）
 apps/api/         FastAPI 本机接口：查询、段落、上下文、书目、缺口、维护
 apps/mcp/         可选 stdio 只读 MCP 证据服务（默认关闭，可整目录删除）
+apps/router/      可选 V0.3「问题→坐标」本地模型路由（默认关闭，可整目录删除）
       │  依赖倒置
 core/services/    编排：三路查询路由、逐字校验闸门、并置与拒答、六步幂等导入
 core/domain/      纯数据与规则：CTS 坐标、版本模型、授权矩阵、错误码（仅标准库）
@@ -335,10 +393,12 @@ adapters/text/     # 查询侧简繁候选（OpenCC）
 adapters/vocabularies/  # 受控词表文件适配
 apps/api/          # FastAPI 本机接口，仅监听 127.0.0.1
 apps/mcp/          # 可选 stdio 只读 MCP 证据服务（零端口、零外联）
+apps/router/       # 可选 V0.3 本地模型路由（只输出坐标，可整目录删除）
 apps/web/          # React + TypeScript + Tailwind + shadcn/ui 组件源码
-corpora/           # 合法语料、逐本授权清单、主题映射数据
+corpora/           # 合法语料、逐本授权清单、主题映射与受控词表
 docs/              # PRD、架构、实施计划、版本矩阵、基准、验收清单、ADR
-scripts/           # 导入与基准脚本
+scripts/           # 一键启动、导入、缺口回看、全自动词表与基准脚本
+bootstrap.sh       # 零基础一键启动脚本
 tests/             # 单元、集成、契约测试
 ```
 
@@ -432,10 +492,10 @@ cd apps/web && npm run build      # tsc --noEmit && vite build
 
 | 套件 | 用例数 | 覆盖内容 |
 | --- | --- | --- |
-| `tests/unit` | 62 | 坐标解析与生成、主题坐标引用校验、逐字校验、授权矩阵、URN 边界、繁简候选、《道德經》双版解析、引文格式、缺口聚合、对比度、静态调用图、TEI/ZIM 解析、受控词表 |
-| `tests/integration` | 17 | SQLite 适配器、导入幂等、全链路、schema 迁移、多作品 URN 隔离、越界偏移、真实双作品共存、单文档导入与授权门控 |
-| `tests/contract` | 31 | 本机 API 契约：查询、段落、上下文、引文导出、缺口回看与 CSV、拒答原因、错误码映射、公网只读演示隔离、MCP stdio 互操作、受控词表问法扩展 |
-| 合计 | 110 | 全部通过；CI 在 Python 3.11 与 3.12 上各跑一遍，并校验单源文件不超过 300 行（含 `apps/mcp`） |
+| `tests/unit` | 70 | 坐标解析与生成、主题坐标引用校验、逐字校验、授权矩阵、URN 边界、繁简候选、《道德經》双版解析、引文格式、缺口聚合、对比度、静态调用图、TEI/ZIM 解析、受控词表与全自动派生、本地路由闸门 |
+| `tests/integration` | 18 | SQLite 适配器、导入幂等、全链路、schema 迁移、多作品 URN 隔离、越界偏移、真实双作品共存、单文档导入与授权门控、全自动词表闭环 |
+| `tests/contract` | 34 | 本机 API 契约：查询、段落、上下文、引文导出、缺口回看与 CSV、拒答原因、错误码映射、公网只读演示隔离、MCP stdio 互操作、受控词表、本地路由默认关闭与坐标闸门 |
+| 合计 | 122 | 全部通过；CI 在 Python 3.11 与 3.12 上各跑一遍，并校验单源文件不超过 300 行（含 `apps/mcp` 与 `apps/router`） |
 
 前端类型检查与生产构建一并纳入验证：
 
@@ -492,8 +552,8 @@ cd apps/web && npm run build
 | 版本 | 范围 | 关键约束 |
 | --- | --- | --- |
 | V0.1（v0.1.0 已发布） | 2 部公版原典各含原本与译本（《論語》《道德經》共 4 版本，1133 段）；主题坐标索引与 FTS5 子串检索；逐字校验闸门；原本/译本并置；拒答与缺口；本机 API、网页界面、stdio 只读 MCP、缺口回看与单文档导入 | 零模型、零外部服务、规则与数据可人工审阅 |
-| V0.2（进行中） | 受控词表（0.2.0 已实现）；缺口回看、单文档导入、多书库与 MCP（已完成）；章节结构扩展；缺口驱动的小步扩书；TEI P5 完整导入导出与 ZIM 适配器完善 | 保持内核接口不变，MCP 默认关闭且不监听端口 |
-| V0.3 | 本地模型仅做「问题到坐标」路由的可选插件，可开关、可卸载 | 不生成文字，不改变证据闸门与并置输出 |
+| V0.2（进行中） | 受控词表与全自动缺口→词表闭环（0.2.0 已实现）；缺口回看、单文档导入、多书库、MCP 与一键启动（已完成）；章节结构扩展；缺口驱动的小步扩书；TEI P5 完整导入导出与 ZIM 适配器完善 | 保持内核接口不变，MCP 默认关闭且不监听端口 |
+| V0.3（进行中） | 本地模型仅做「问题到坐标」路由的可选插件（`apps/router/`，可开关、可整目录卸载，已实现） | 不生成文字，不改变证据闸门与并置输出，只接受回环地址 |
 | V1.0 | 学科分类轴（LCC 或中图法）、TEI P5 完整导入导出、多语料适配器、社区映射数据贡献流程 | 数据层与代码层许可持续分离 |
 
 ## 许可
@@ -502,7 +562,7 @@ cd apps/web && npm run build
 
 | 内容 | 许可 | 许可文件 |
 | --- | --- | --- |
-| `core/`、`adapters/`、`apps/api/`、`apps/web/src/`、`scripts/`、`tests/` 软件源代码 | MIT | [`LICENSE`](LICENSE) |
+| `core/`、`adapters/`、`apps/api/`、`apps/mcp/`、`apps/router/`、`apps/web/src/`、`scripts/`、`tests/` 与 `bootstrap.sh` 软件源代码 | MIT | [`LICENSE`](LICENSE) |
 | `docs/`、README、CONTRIBUTING 等说明与设计文档 | CC BY 4.0 | [`LICENSE-DOCS.md`](LICENSE-DOCS.md) |
 | `corpora/` 第三方语料 | 保留原有版权状态与 Project Gutenberg License | [`corpora/NOTICE.md`](corpora/NOTICE.md)、[`corpora/LICENSES.csv`](corpora/LICENSES.csv) |
 | 第三方依赖与组件 | 保留各自原有许可，不因收录而重新许可 | [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) |
@@ -523,7 +583,7 @@ cd apps/web && npm run build
 - 默认服务只监听 `127.0.0.1`，不提供公网入口；查询内容不出本机。
 - 前端无外部网络请求、无遥测、无远程字体，引文以文本节点渲染，不使用 `dangerouslySetInnerHTML`。
 - 本机不保存用户身份信息；库中只存语料与缺口记录（`gaps` 表含查询原文，供补书复盘，可随时清空）。
-- 受支持的公网形态只有 `scripts/serve_public.py` 显式开启的**只读演示模式**：仅收录已核验公版语料，不注册 `/api/gaps` 与 `/api/admin/ingest`，拒答不落库、不留存访问者查询。自行把默认服务 `--host 0.0.0.0` 或反向代理到公网仍属违背 INV-5，边界见 [`SECURITY.md`](SECURITY.md)。
+- 受支持的公网形态只有 `scripts/serve_public.py` 显式开启的**只读演示模式**：仅收录已核验公版语料，不注册 `/api/gaps`、`/api/gaps/summary`、`/api/gaps/export.csv` 与 `/api/admin/ingest`，拒答不落库、不留存访问者查询。自行把默认服务 `--host 0.0.0.0` 或反向代理到公网仍属违背 INV-5，边界见 [`SECURITY.md`](SECURITY.md)。
 - 安全与合规问题（许可门控绕过、逐字校验绕过、坐标越权读取等）请按 [`SECURITY.md`](SECURITY.md) 的方式私密报告，不要开公开 Issue。
 
 ## 贡献

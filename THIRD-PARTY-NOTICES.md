@@ -4,7 +4,7 @@
 
 | 内容 | 适用范围 | 许可 |
 | --- | --- | --- |
-| 软件源代码 | `core/`、`adapters/`、`apps/api/`、`apps/mcp/`、`apps/web/src/`、`scripts/`、`tests/` | MIT，见 [`LICENSE`](LICENSE) |
+| 软件源代码 | `core/`、`adapters/`、`apps/api/`、`apps/mcp/`、`apps/router/`、`apps/web/src/`、`scripts/`、`tests/`、`bootstrap.sh` | MIT，见 [`LICENSE`](LICENSE) |
 | 文档与说明文字 | `docs/`、根目录 Markdown、`corpora/NOTICE.md` | CC BY 4.0，见 [`LICENSE-DOCS.md`](LICENSE-DOCS.md) |
 | 第三方组件与第三方语料 | 依赖包、`corpora/` 下的原典文本 | **保留各自原有许可与版权**，见下文 |
 

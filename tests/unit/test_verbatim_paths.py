@@ -6,7 +6,7 @@ import ast
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE_ROOTS = (ROOT / "core", ROOT / "apps" / "api", ROOT / "apps" / "mcp")
+SOURCE_ROOTS = (ROOT / "core", ROOT / "apps" / "api", ROOT / "apps" / "mcp", ROOT / "apps" / "router")
 
 
 def _has_verify_call(node: ast.AST) -> bool:

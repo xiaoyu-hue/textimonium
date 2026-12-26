@@ -4,6 +4,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   support: '支持',
   oppose: '冲突',
   stance: '观点原文',
+  router: '坐标路由',
 };
 
 export const EXPRESSION_LABELS: Record<string, string> = {

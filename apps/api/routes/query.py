@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from fastapi import APIRouter, Depends
 
 from apps.api.dependencies import Container, get_container
@@ -26,6 +28,13 @@ def query(
         normalizer=container.normalizer,
         vocabulary=container.vocabulary,
     )
+    if container.router is not None:
+        plan = replace(
+            plan,
+            extra_hits=tuple(
+                container.router.suggest_evidence_hits(payload.query, container.corpus)
+            ),
+        )
     return serialize_result(
         present(plan, container.corpus, record_gaps=not container.public_demo)
     )

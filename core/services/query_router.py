@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from core.domain.errors import EmptyQueryError
-from core.domain.models import RouteType, Stance, TopicCoordinate
+from core.domain.models import EvidenceHit, RouteType, Stance, TopicCoordinate
 from core.ports.corpus import CorpusRepository
 from core.ports.normalizer import IdentityNormalizer, QueryNormalizer
 from core.ports.retriever import FragmentCandidate, Retriever
@@ -21,6 +21,7 @@ class RoutePlan:
     degraded: bool
     routes: tuple[RouteType, ...]
     fragment_query: str = ""
+    extra_hits: tuple[EvidenceHit, ...] = ()
 
 
 def _merge_topics(base: list[TopicCoordinate], extra: list[TopicCoordinate]) -> list[TopicCoordinate]:

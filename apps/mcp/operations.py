@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
@@ -46,6 +47,11 @@ def query(ctx: EvidenceContext, args: dict[str, Any]) -> dict[str, Any]:
         limit_per_route=args.get("limit_per_route", 10), normalizer=ctx.normalizer,
         vocabulary=ctx.vocabulary,
     )
+    if ctx.router is not None:
+        plan = replace(
+            plan,
+            extra_hits=tuple(ctx.router.suggest_evidence_hits(args["question"], ctx.corpus)),
+        )
     return serialize_result(present(plan, ctx.corpus, record_gaps=True))
 
 
