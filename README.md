@@ -1,7 +1,7 @@
 # 文证 / Textimonium
 
 [![CI](https://github.com/xiaoyu-hue/textimonium/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyu-hue/textimonium/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/Release-v0.1.0-brightgreen.svg)](https://github.com/xiaoyu-hue/textimonium/releases/tag/v0.1.0)
+[![Release](https://img.shields.io/badge/Release-v0.2.0-brightgreen.svg)](https://github.com/xiaoyu-hue/textimonium/releases/tag/v0.2.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
@@ -534,8 +534,8 @@ cd apps/web && npm run build
 | 版本 | 范围 | 关键约束 |
 | --- | --- | --- |
 | V0.1（v0.1.0 已发布） | 2 部公版原典各含原本与译本（《論語》《道德經》共 4 版本，1133 段）；主题坐标索引与 FTS5 子串检索；逐字校验闸门；原本/译本并置；拒答与缺口；本机 API、网页界面、stdio 只读 MCP、缺口回看与单文档导入 | 零模型、零外部服务、规则与数据可人工审阅 |
-| V0.2（进行中） | 受控词表与全自动缺口→词表闭环（0.2.0 已实现）；缺口回看、单文档导入、多书库、MCP 与一键启动（已完成）；章节结构扩展；缺口驱动的小步扩书；TEI P5 完整导入导出与 ZIM 适配器完善 | 保持内核接口不变，MCP 默认关闭且不监听端口 |
-| V0.3（进行中） | 本地模型仅做「问题到坐标」路由的可选插件（`apps/router/`，可开关、可整目录卸载，已实现） | 不生成文字，不改变证据闸门与并置输出，只接受回环地址 |
+| V0.2（v0.2.0 已发布） | 已交付：受控词表与全自动缺口→词表闭环、缺口回看、单文档导入、多书库、本机 MCP 与一键启动；待续：章节结构扩展、缺口驱动的小步扩书、TEI P5 完整导入导出与 ZIM 适配器完善 | 保持内核接口不变，MCP 默认关闭且不监听端口 |
+| V0.3（v0.2.0 已发布） | 本地模型仅做「问题到坐标」路由的可选插件（`apps/router/`，可开关、可整目录卸载） | 不生成文字，不改变证据闸门与并置输出，只接受回环地址 |
 | V1.0 | 学科分类轴（LCC 或中图法）、TEI P5 完整导入导出、多语料适配器、社区映射数据贡献流程 | 数据层与代码层许可持续分离 |
 
 ## 许可
@@ -578,13 +578,13 @@ cd apps/web && npm run build
 
 ### 引用本项目
 
-软件会持续变大，所以引用时必须带**版本号与引用日期**。当前版本 `0.1.0`（2026-12-22）。项目暂无 DOI，需要可复现定位时用 commit hash（例如 `b4869b3`）代替。
+软件会持续变大，所以引用时必须带**版本号与引用日期**。当前版本 `0.2.0`（2026-12-27）。项目暂无 DOI，需要可复现定位时用 Git 标签 `v0.2.0` 或对应 commit hash 代替。
 
 **中文论文（GB/T 7714—2015，顺序编码制）**：
 
 ```text
-xiaoyu-hue. 文证(Textimonium): 面向公版与开放许可原典的本地证据引擎: v0.1.0[CP/OL].
-  2026-12-22[2026-12-23]. https://github.com/xiaoyu-hue/textimonium.
+xiaoyu-hue. 文证(Textimonium): 面向公版与开放许可原典的本地证据引擎: v0.2.0[CP/OL].
+  2026-12-27[2026-12-27]. https://github.com/xiaoyu-hue/textimonium.
 ```
 
 `CP` 是 GB/T 7714—2015 中「计算机程序」的文献类型标识，`OL` 表示联机网络载体；电子资源须著录引用日期与访问路径，无出版地、出版者可省略。
@@ -592,14 +592,14 @@ xiaoyu-hue. 文证(Textimonium): 面向公版与开放许可原典的本地证�
 **APA 第 7 版**：
 
 ```text
-xiaoyu-hue. (2026). Textimonium / 文证 (Version 0.1.0) [Computer software].
+xiaoyu-hue. (2026). Textimonium / 文证 (Version 0.2.0) [Computer software].
   https://github.com/xiaoyu-hue/textimonium
 ```
 
 **MLA 第 9 版**：
 
 ```text
-xiaoyu-hue. Textimonium / 文证. Version 0.1.0, 2026, GitHub,
+xiaoyu-hue. Textimonium / 文证. Version 0.2.0, 2026, GitHub,
   github.com/xiaoyu-hue/textimonium.
 ```
 
@@ -610,10 +610,10 @@ xiaoyu-hue. Textimonium / 文证. Version 0.1.0, 2026, GitHub,
   author  = {{xiaoyu-hue}},
   title   = {{文证 / Textimonium}: 面向公版与开放许可原典的本地证据引擎},
   year    = {2026},
-  version = {0.1.0},
+  version = {0.2.0},
   license = {MIT},
   url     = {https://github.com/xiaoyu-hue/textimonium},
-  note    = {Accessed: 2026-12-23}
+  note    = {Accessed: 2026-12-27}
 }
 ```
 
